@@ -6,24 +6,31 @@ use crate::player::Player;
 
 pub trait Game {
     type State;
-    // type Action;
+    type Action;
 
-    // fn moves(&self, s: MancalaState) -> MancalaState;
     fn default_board(&self) -> Self::State;
 
-    // fn make_move(&self, state: Self::State) -> Self::State;
     // Make Moove 
+    fn make_move(&self,   state: Self::State, action: Self::Action) -> Self::State;
+    
     // Unmake Move
+    fn unmake_move(&self, state: Self::State, action: Self::Action) -> Self::State;
+
+    //IsValidMove
 
     fn run(&self);
 }
 
 
 
-// pub struct Action {
-//     pub player: player
-//     // pub move
-// }
+pub trait Action {
+    // pub player: player
+    // pub move
+}
+
+pub struct MancalaAction {
+    pub moves: Vec<u8>
+}
 
 pub struct MancalaState {
     pub board: [u8; 14]
@@ -41,16 +48,23 @@ impl fmt::Display for MancalaState {
 pub struct Mancala;
 
 impl Game for Mancala {
-    type State = MancalaState;    
+    type State = MancalaState;
+    type Action = MancalaAction;
 
     // fn moves(&self, s: MancalaState) -> MancalaState {
     //     todo!()
     // }
 
-    // fn make_move(&self, state: MancalaState, action:   )
 
     fn default_board(&self) -> MancalaState {
         MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0] }
+    }
+
+    fn make_move(&self, state: MancalaState, action: MancalaAction) -> MancalaState {
+        state
+    }
+    fn unmake_move(&self, state: MancalaState, action: MancalaAction) -> MancalaState {
+        state
     }
     
     fn run(&self){
