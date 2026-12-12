@@ -1,6 +1,9 @@
 mod game;
 mod player;
 
+#[cfg(test)]
+mod tests;
+
 use game::MancalaState;
 use game::Mancala;
 use player::Player;
@@ -15,3 +18,4 @@ fn main() {
 
     game.run()
 }
+

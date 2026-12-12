@@ -95,7 +95,7 @@ impl Game for Mancala {
     type Action = PitChoice;
 
     fn default_state(&self) -> MancalaState {
-        MancalaState { board: [4,10,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
+        MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
     }
 
     fn make_move(&self, state: &mut MancalaState, action: PitChoice){
@@ -104,11 +104,14 @@ impl Game for Mancala {
 
         //Pit and Store
 
+        //Clear My Pit
         state.board[start_index] = 0 ;
 
+        //Drop Em
         let mut pit_index = start_index;
         for i in 1..(num_chips+1) as usize{
             pit_index = (pit_index + 1) % Mancala::num_pits_and_stores;
+            //Skip the Opponents Store
             if( state.playerturn == Player2 && pit_index == 6 ||
                 state.playerturn == Player1 && pit_index == 13){
                 pit_index += 1;
@@ -116,7 +119,9 @@ impl Game for Mancala {
             state.board[pit_index % Mancala::num_pits_and_stores] += 1;
         }
         
-        // state
+        //If you End on your side and the Opponents Blank, Capture
+
+        //Check if your side of the board is empty, and clear the side
     }
 
 
