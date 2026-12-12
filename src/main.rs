@@ -1,5 +1,8 @@
 mod game;
-use crate::game::MancalaState;
+mod player;
+
+use game::MancalaState;
+use player::Player;
 
 fn main() {
     println!("Hello, world!");
