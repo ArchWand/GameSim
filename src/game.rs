@@ -7,6 +7,7 @@ use crate::game::PitChoice::Pit2;
 use crate::game::PitChoice::Pit3;
 use crate::game::PlayerTurn::Player1;
 use crate::game::PlayerTurn::Player2;
+use crate::player;
 use crate::player::Player;
 
 pub trait Game {
@@ -101,8 +102,12 @@ impl Mancala {
         }
     }
 
-    fn player_home_index(state: &mut MancalaState) -> usize {
-        match state.playerturn{
+    fn state_home_index(state: &mut MancalaState) -> usize {
+        Mancala::player_home_index(&state.playerturn)
+    }
+
+    fn player_home_index(player: &PlayerTurn) -> usize {
+        match player{
             Player1 => 6,
             Player2 => 13
         }
@@ -148,11 +153,33 @@ impl Game for Mancala {
             let captured_total = 1 + state.board[opposite_pit_index];
             state.board[pit_index] = 0;
             state.board[opposite_pit_index] = 0;
-            state.board[Mancala::player_home_index(state)] += captured_total;
+            state.board[Mancala::state_home_index(state)] += captured_total;
         } 
-    
 
         //Check if your side of the board is empty, and clear the side
+        let sum_p1_side: u8 = state.board[0..6].iter().sum();
+        let sum_p2_side: u8 = state.board[7..13].iter().sum();
+        
+        match state.playerturn {
+            Player1 => {
+                if(sum_p1_side == 0){
+                    state.board[Mancala::player_home_index(&Player2)] += sum_p2_side;
+                    for i in 7..13 as usize{
+                        state.board[i] = 0;
+                    }
+                }
+            },
+            Player2 => {
+                if(sum_p2_side == 0){
+                    state.board[Mancala::player_home_index(&Player1)] += sum_p1_side;
+                    for i in 0..6 as usize{
+                        state.board[i] = 0;
+                    }
+                }
+            }
+        }
+
+
     }
 
 

@@ -1,4 +1,4 @@
-use crate::game::{PitChoice::{Pit0, Pit1, Pit2, Pit7, Pit8, Pit11}, PlayerTurn};
+use crate::game::{PitChoice::{Pit0, Pit1, Pit2, Pit3, Pit4, Pit7, Pit8, Pit11}, PlayerTurn};
 
 use super::*;
 
@@ -67,3 +67,10 @@ fn capture_test_3() {
     assert_eq!(state.board,                             [2,0,5,0,4,4, 3, 0,1,0,3,2,1, 14]);
 }
 
+#[test]
+fn end_game_test_1() {
+    let game = Mancala;
+    let mut state = MancalaState { board: [0,0,0,1,0,0, 3, 2,2,0,3,2,1, 4], playerturn: PlayerTurn::Player1 };
+    game.make_move(&mut state, Pit3);
+    assert_eq!(state.board,                             [0,0,0,0,0,0, 6, 0,0,0,0,0,0, 12]);
+}
