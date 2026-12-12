@@ -2,6 +2,7 @@ use std::println;
 use std::fmt;
 use std::writeln;
 
+use crate::game::PocketChoice::Pocket1;
 use crate::player::Player;
 
 pub trait Game {
@@ -11,10 +12,10 @@ pub trait Game {
     fn default_state(&self) -> Self::State;
 
     // Make Moove 
-    fn make_move(&self,   state: Self::State, action: Self::Action) -> Self::State;
+    fn make_move(&self, state: &mut Self::State, action: Self::Action);
     
     // Unmake Move
-    fn unmake_move(&self, state: Self::State, action: Self::Action) -> Self::State;
+    fn unmake_move(&self, state: Self::State, action: Self::Action);
 
     //IsValidMove
 
@@ -36,24 +37,29 @@ pub trait Action {
 // }
 
 pub enum PocketChoice {
-    Pocket0,
+    Pocket0 = 0,
     Pocket1,
     Pocket2,
     Pocket3,
     Pocket4,
     Pocket5,
-    Home0,
-    Pocket7,
+    // Home0, 
+    Pocket7 = 7,
     Pocket8,
     Pocket9,
     Pocket10,
     Pocket11,
     Pocket12,
-    Home1,
+    // Home1,
 }
 
+pub enum PlayerTurn {
+    Player1,
+    Player2
+}
 pub struct MancalaState {
-    pub board: [u8; 14]
+    pub board: [u8; 14],
+    pub playerturn: PlayerTurn
     // pub action: u8
 }
 
@@ -77,18 +83,26 @@ impl Game for Mancala {
 
 
     fn default_state(&self) -> MancalaState {
-        MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0] }
+        MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
     }
 
-    fn make_move(&self, state: MancalaState, action: PocketChoice) -> MancalaState {
-        state
+    fn make_move(&self, state: &mut MancalaState, action: PocketChoice){
+        let start_index= action as usize;
+        let num_chips = state.board[start_index];
+        state.board[start_index] = num_chips+1;
+
+        // state
     }
-    fn unmake_move(&self, state: MancalaState, action: PocketChoice) -> MancalaState {
-        state
+    fn unmake_move(&self, state: MancalaState, action: PocketChoice) {
+        todo!();
     }
     
     fn run(&self){
-        todo!();
+        let mut state: MancalaState = self.default_state();
+        self.make_move(&mut state, Pocket1);
+
+        println!("{}", state);
+        
         //Loop
             //Take Player Whose Turn it is
             //Ask for Their Move
