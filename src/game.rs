@@ -83,7 +83,30 @@ impl fmt::Display for MancalaState {
 pub struct Mancala;
 
 impl Mancala {
-    const num_pits_and_stores: usize = 14; 
+    const num_pits: usize = 12; 
+    const num_stores: usize = 2; 
+    const num_pits_and_stores: usize = Mancala::num_pits + Mancala::num_stores ; 
+
+    fn is_player_side(player: &PlayerTurn, pit_index: usize ) -> bool {
+        if(pit_index < 7){
+            match player {
+                Player1 => true,
+                Player2 => false
+            }
+        }else{
+            match player {
+                Player1 => false,
+                Player2 => true
+            }
+        }
+    }
+
+    fn player_home_index(state: &mut MancalaState) -> usize {
+        match state.playerturn{
+            Player1 => 6,
+            Player2 => 13
+        }
+    }
 
     // fn add_stone_to_space(&mut self, pit_index: u8) {
     //     self::MancalaState.board[pit_index] += 1;
@@ -92,7 +115,7 @@ impl Mancala {
 
 impl Game for Mancala {
     type State = MancalaState;
-    type Action = PitChoice;
+    type Action = PitChoice; //This could be tuple of (Pitchoice, capture_decission: bool), which would be check if you capture.
 
     fn default_state(&self) -> MancalaState {
         MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
@@ -114,12 +137,20 @@ impl Game for Mancala {
             //Skip the Opponents Store
             if( state.playerturn == Player2 && pit_index == 6 ||
                 state.playerturn == Player1 && pit_index == 13){
-                pit_index += 1;
+                pit_index = (pit_index + 1) % Mancala::num_pits_and_stores;
             }
-            state.board[pit_index % Mancala::num_pits_and_stores] += 1;
+            state.board[pit_index] += 1;
         }
         
         //If you End on your side and the Opponents Blank, Capture
+        let opposite_pit_index = Mancala::num_pits - pit_index;
+        if(state.board[pit_index] == 1 && state.board[opposite_pit_index] > 0 && Mancala::is_player_side(&state.playerturn, pit_index) ) {
+            let captured_total = 1 + state.board[opposite_pit_index];
+            state.board[pit_index] = 0;
+            state.board[opposite_pit_index] = 0;
+            state.board[Mancala::player_home_index(state)] += captured_total;
+        } 
+    
 
         //Check if your side of the board is empty, and clear the side
     }
