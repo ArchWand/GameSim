@@ -8,7 +8,7 @@ pub trait Game {
     type State;
     type Action;
 
-    fn default_board(&self) -> Self::State;
+    fn default_state(&self) -> Self::State;
 
     // Make Moove 
     fn make_move(&self,   state: Self::State, action: Self::Action) -> Self::State;
@@ -26,10 +26,30 @@ pub trait Game {
 pub trait Action {
     // pub player: player
     // pub move
+    // type Moves;
 }
 
-pub struct MancalaAction {
-    pub moves: Vec<u8>
+// pub struct MancalaAction;
+
+// impl Action for MancalaAction{
+//     type Moves = Vec<PocketChoice>;
+// }
+
+pub enum PocketChoice {
+    Pocket0,
+    Pocket1,
+    Pocket2,
+    Pocket3,
+    Pocket4,
+    Pocket5,
+    Home0,
+    Pocket7,
+    Pocket8,
+    Pocket9,
+    Pocket10,
+    Pocket11,
+    Pocket12,
+    Home1,
 }
 
 pub struct MancalaState {
@@ -49,21 +69,21 @@ pub struct Mancala;
 
 impl Game for Mancala {
     type State = MancalaState;
-    type Action = MancalaAction;
+    type Action = PocketChoice;
 
     // fn moves(&self, s: MancalaState) -> MancalaState {
     //     todo!()
     // }
 
 
-    fn default_board(&self) -> MancalaState {
+    fn default_state(&self) -> MancalaState {
         MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0] }
     }
 
-    fn make_move(&self, state: MancalaState, action: MancalaAction) -> MancalaState {
+    fn make_move(&self, state: MancalaState, action: PocketChoice) -> MancalaState {
         state
     }
-    fn unmake_move(&self, state: MancalaState, action: MancalaAction) -> MancalaState {
+    fn unmake_move(&self, state: MancalaState, action: PocketChoice) -> MancalaState {
         state
     }
     
