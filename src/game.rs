@@ -41,6 +41,7 @@ pub trait Action {
 //     type Moves = Vec<PitChoice>;
 // }
 
+#[derive(Clone, Copy)]
 pub enum PitChoice {
     Pit0 = 0,
     Pit1,
