@@ -3,6 +3,10 @@ use std::fmt;
 use std::writeln;
 
 use crate::game::PitChoice::Pit1;
+use crate::game::PitChoice::Pit2;
+use crate::game::PitChoice::Pit3;
+use crate::game::PlayerTurn::Player1;
+use crate::game::PlayerTurn::Player2;
 use crate::player::Player;
 
 pub trait Game {
@@ -53,6 +57,7 @@ pub enum PitChoice {
     // Home1,
 }
 
+#[derive(PartialEq)]
 pub enum PlayerTurn {
     Player1,
     Player2
@@ -65,7 +70,11 @@ pub struct MancalaState {
 
 impl fmt::Display for MancalaState {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        writeln!(f, "  {:?}  ", &self.board[7..13]);
+        write!(f, "  ");
+        for pit_index in (7..13).rev(){
+             write!(f, " {:?} ", &self.board[pit_index]);
+        }
+        writeln!(f, "");
         writeln!(f, "{:?}                    {:?}  ", &self.board[13], &self.board[6]);
         writeln!(f, "  {:?}  ", &self.board[0..6])
     }
@@ -86,7 +95,7 @@ impl Game for Mancala {
     type Action = PitChoice;
 
     fn default_state(&self) -> MancalaState {
-        MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
+        MancalaState { board: [4,10,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
     }
 
     fn make_move(&self, state: &mut MancalaState, action: PitChoice){
@@ -97,8 +106,14 @@ impl Game for Mancala {
 
         state.board[start_index] = 0 ;
 
-        for pit_index in 1..(num_chips+1) as usize{
-            state.board[pit_index + start_index % Mancala::num_pits_and_stores] += 1;
+        let mut pit_index = start_index;
+        for i in 1..(num_chips+1) as usize{
+            pit_index = (pit_index + 1) % Mancala::num_pits_and_stores;
+            if( state.playerturn == Player2 && pit_index == 6 ||
+                state.playerturn == Player1 && pit_index == 13){
+                pit_index += 1;
+            }
+            state.board[pit_index % Mancala::num_pits_and_stores] += 1;
         }
         
         // state
@@ -112,6 +127,7 @@ impl Game for Mancala {
     fn run(&self){
         let mut state: MancalaState = self.default_state();
         self.make_move(&mut state, Pit1);
+        // self.make_move(&mut state, Pit3);
 
         println!("{}", state);
         

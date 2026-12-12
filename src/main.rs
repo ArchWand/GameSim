@@ -8,7 +8,8 @@ use player::Player;
 use crate::game::Game;
 
 fn main() {
-    println!("Hello, world!");
+    println!("");
+    println!("");
 
     let game: Mancala = Mancala;
 
