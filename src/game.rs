@@ -2,7 +2,7 @@ use std::println;
 use std::fmt;
 use std::writeln;
 
-use crate::game::PocketChoice::Pocket1;
+use crate::game::PitChoice::Pit1;
 use crate::player::Player;
 
 pub trait Game {
@@ -33,23 +33,23 @@ pub trait Action {
 // pub struct MancalaAction;
 
 // impl Action for MancalaAction{
-//     type Moves = Vec<PocketChoice>;
+//     type Moves = Vec<PitChoice>;
 // }
 
-pub enum PocketChoice {
-    Pocket0 = 0,
-    Pocket1,
-    Pocket2,
-    Pocket3,
-    Pocket4,
-    Pocket5,
+pub enum PitChoice {
+    Pit0 = 0,
+    Pit1,
+    Pit2,
+    Pit3,
+    Pit4,
+    Pit5,
     // Home0, 
-    Pocket7 = 7,
-    Pocket8,
-    Pocket9,
-    Pocket10,
-    Pocket11,
-    Pocket12,
+    Pit7 = 7,
+    Pit8,
+    Pit9,
+    Pit10,
+    Pit11,
+    Pit12,
     // Home1,
 }
 
@@ -73,33 +73,45 @@ impl fmt::Display for MancalaState {
 
 pub struct Mancala;
 
+impl Mancala {
+    const num_pits_and_stores: usize = 14; 
+
+    // fn add_stone_to_space(&mut self, pit_index: u8) {
+    //     self::MancalaState.board[pit_index] += 1;
+    // }
+}
+
 impl Game for Mancala {
     type State = MancalaState;
-    type Action = PocketChoice;
-
-    // fn moves(&self, s: MancalaState) -> MancalaState {
-    //     todo!()
-    // }
-
+    type Action = PitChoice;
 
     fn default_state(&self) -> MancalaState {
         MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
     }
 
-    fn make_move(&self, state: &mut MancalaState, action: PocketChoice){
+    fn make_move(&self, state: &mut MancalaState, action: PitChoice){
         let start_index= action as usize;
         let num_chips = state.board[start_index];
-        state.board[start_index] = num_chips+1;
 
+        //Pit and Store
+
+        state.board[start_index] = 0 ;
+
+        for pit_index in 1..(num_chips+1) as usize{
+            state.board[pit_index + start_index % Mancala::num_pits_and_stores] += 1;
+        }
+        
         // state
     }
-    fn unmake_move(&self, state: MancalaState, action: PocketChoice) {
+
+
+    fn unmake_move(&self, state: MancalaState, action: PitChoice) {
         todo!();
     }
     
     fn run(&self){
         let mut state: MancalaState = self.default_state();
-        self.make_move(&mut state, Pocket1);
+        self.make_move(&mut state, Pit1);
 
         println!("{}", state);
         
@@ -112,16 +124,3 @@ impl Game for Mancala {
             //Apply move to board
     }
 }
-
-// pub fn main() {
-//     println!("Hello, world!");
-
-//     let game_state: MancalaState = MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0] };
-
-//     println!("{}", game_state);
-
-//     // let arr = [10, 20, 30, 40, 50];
-//     // let slice = &arr[1..4]; // elements at index 1, 2, 3
-//     // slice = game_state::board[1..4];
-//     // println!("{:?}", slice); // prints [20, 30, 40]
-// }
