@@ -5,7 +5,6 @@ mod player;
 mod tests;
 
 mod ui;
-mod UI;
 
 use game::{Game, Mancala, MancalaState, PlayerTurn};
 use player::human::HumanPlayer;
