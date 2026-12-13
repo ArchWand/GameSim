@@ -8,39 +8,46 @@ pub struct MinimaxPlayer;
 
 impl Player<Mancala> for MinimaxPlayer {
 	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
-		find_best_move(&state, state.playerturn, 7).0
+		let moves = state.valid_moves().into_iter();
+		let score = |&action: &PitChoice| {
+			let mut next = state.clone();
+			next.make_move(action);
+			minimax(&next, state.playerturn, 8)
+		};
+
+		let choice = moves.max_by_key(score);
+		println!("minimax chose {}", match choice {
+			Some(pit) => (pit as i32).to_string(),
+			None => "None".to_string()
+		});
+		choice
 	}
 	fn is_interactive(&self) -> bool {
 		false
 	}
 }
 
-fn find_best_move(state: &MancalaState, alpha: PlayerTurn, depth: u8) -> (Option<PitChoice>, i32) {
-	let mut best_move = None;
-	let mut best_heuristic = if state.playerturn == alpha {
-		i32::MIN
-	} else {
-		i32::MAX
-	};
-
+fn minimax(state: &MancalaState, max_player: PlayerTurn, depth: u8) -> i32 {
 	if depth == 0 {
-		return (best_move, eval_heuristic(&state, alpha))
+		return eval_heuristic(&state, max_player);
 	}
 
-	let is_max = state.playerturn == alpha;
-	for action in state.valid_moves() {
-		let mut state_clone = state.clone();
-		state_clone.make_move(action);
-		let (curr_move, curr_heuristic) = find_best_move(&state_clone, alpha, depth - 1);
-		if (curr_heuristic > best_heuristic) == is_max {
-			// Technically swaps when heuristic is equal on min node. Could have performance impact?
-			best_move = curr_move;
-			best_heuristic = curr_heuristic;
-		}
-	}
-	(best_move, best_heuristic)
+	let scores = state.valid_moves().into_iter().map(|action| {
+		let mut next = state.clone();
+		next.make_move(action);
+		minimax(&next, max_player, depth - 1)
+	});
+
+
+    let best = if state.playerturn == max_player {
+        scores.max()
+    } else {
+        scores.min()
+    };
+
+    best.unwrap_or_else(|| eval_heuristic(&state, max_player))
 }
 
-fn eval_heuristic(state: &MancalaState, alpha: PlayerTurn) -> i32 {
-	(state.board[7] as i32 - state.board[13] as i32) * (if alpha == Player1 { 1 } else { -1 })
+fn eval_heuristic(state: &MancalaState, max_player: PlayerTurn) -> i32 {
+	(state.board[7] as i32 - state.board[13] as i32) * (if max_player == Player1 { 1 } else { -1 })
 }

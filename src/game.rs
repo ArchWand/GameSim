@@ -151,7 +151,6 @@ impl State for MancalaState {
         //Turn update
         if Mancala::player_home_index(&self.playerturn) == pit_index {
             //Dont Turn Update
-            // println!("{pit_index} is your home! Play again.");
         }else{
             match self.playerturn {
                 Player1 => {
