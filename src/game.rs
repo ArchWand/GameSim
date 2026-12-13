@@ -91,13 +91,18 @@ impl fmt::Display for MancalaState {
 }
 
 pub struct Mancala {
-    pub(crate) state: MancalaState
+    pub(crate) state: MancalaState,
+    pub players: [Box<dyn Player<Mancala>>; 2]
 }
 
 impl Mancala {
     const num_pits: usize = 12; 
     const num_stores: usize = 2; 
     const num_pits_and_stores: usize = Mancala::num_pits + Mancala::num_stores ; 
+
+    pub fn new(state: MancalaState, players: [Box<dyn Player<Mancala>>; 2]) -> Self {
+        Self { state, players }
+    }
 
     fn is_player_side(player: &PlayerTurn, pit_index: usize ) -> bool {
         if(pit_index < 7){
@@ -213,6 +218,30 @@ impl Game for Mancala {
         }
 
     }
+
+    fn is_valid_move(&self, player: &dyn Player<Self>, action: Self::Action) -> bool {
+        let i = action as u8;
+        if player.id() == 0 {
+            i < 6
+        } else {
+            i > 6
+        }
+    }
+
+    fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<PitChoice> {
+        self.valid_moves_at(player, self.default_state())
+    }
+
+    fn valid_moves_at(&self, player: &dyn Player<Self>, state: Self::State) -> Vec<Self::Action> {
+		let pits = if player.id() == 0 {
+			[Pit0, Pit1, Pit2, Pit3, Pit4, Pit5]
+		} else {
+			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
+		};
+
+		return pits.into_iter().filter(|&p| state.board[p as usize] != 0).collect();
+    }
+
     
     fn run(&mut self) -> (){
 
