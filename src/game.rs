@@ -228,8 +228,7 @@ impl Game for Mancala {
             self.make_move( Pit1);
             // self.make_move(&mut state, Pit3);
 
-        println!("{}", state);
-        
-        
+            println!("{}", state);
+        }
     }
 }
