@@ -6,9 +6,9 @@ use crate::player::Player;
 pub struct HumanPlayer;
 
 impl HumanPlayer {
-	   pub fn new(id: u8, name: &str) -> Self {
-        Self { }
-    }
+	pub fn new(id: u8, name: &str) -> Self {
+		Self { }
+	}
 }
 
 impl Player<Mancala> for HumanPlayer {

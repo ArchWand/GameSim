@@ -100,19 +100,19 @@ impl State for MancalaState {
 
         //Drop Em
         let mut pit_index = start_index;
-        for i in 1..(num_chips+1) as usize{
-            pit_index = (pit_index + 1) % Mancala::num_pits_and_stores;
+        for _ in 1..(num_chips+1) as usize{
+            pit_index = (pit_index + 1) % Mancala::NUM_PITS_AND_STORES;
             //Skip the Opponents Store
             if (self.playerturn == Player2 && pit_index == 6) ||
                 (self.playerturn == Player1 && pit_index == 13) {
-                pit_index = (pit_index + 1) % Mancala::num_pits_and_stores;
+                pit_index = (pit_index + 1) % Mancala::NUM_PITS_AND_STORES;
             }
             self.board[pit_index] += 1;
         }
         
         //If you End on your side and the Opponents Blank, Capture
         if pit_index != 6 && pit_index != 13 {
-            let opposite_pit_index = Mancala::num_pits - pit_index;
+            let opposite_pit_index = Mancala::NUM_PITS - pit_index;
             if self.board[pit_index] == 1 && self.board[opposite_pit_index] > 0 && Mancala::is_player_side(&self.playerturn, pit_index) && pit_index != Mancala::player_home_index(&self.playerturn) {
                 let captured_total = 1 + self.board[opposite_pit_index];
                 self.board[pit_index] = 0;
@@ -187,9 +187,9 @@ pub struct Mancala {
 }
 
 impl Mancala {
-    const num_pits: usize = 12; 
-    const num_stores: usize = 2; 
-    const num_pits_and_stores: usize = Mancala::num_pits + Mancala::num_stores ; 
+    const NUM_PITS: usize = 12; 
+    const NUM_STORES: usize = 2; 
+    const NUM_PITS_AND_STORES: usize = Mancala::NUM_PITS + Mancala::NUM_STORES ; 
 
     pub fn new(state: MancalaState, players: [Box<dyn Player<Mancala>>; 2]) -> Self {
         Self { state, players }
@@ -235,7 +235,7 @@ impl Game for Mancala {
         loop {
             //Take Player Whose Turn it is
             //Match Player Type
-            if(self.state.playerturn == Player1){
+            if self.state.playerturn == Player1 {
                 //Apply move to board
                 self.state.make_move(self.players[0].choose_move(&self.state).unwrap_or(Pit0));
             } else {

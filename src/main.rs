@@ -6,17 +6,12 @@ mod tests;
 
 mod ui;
 
-use std::fmt::Error;
-
-use game::MancalaState;
-use game::Mancala;
+use game::{Game, Mancala, MancalaState, PlayerTurn};
 use player::human::HumanPlayer;
+use player::minimax::MinimaxPlayer;
+use player::random::RandomPlayer;
+use ui::App;
 
-use crate::game::Game;
-use crate::game::PlayerTurn;
-use crate::player::minimax::MinimaxPlayer;
-use crate::player::random::RandomPlayer;
-use crate::ui::App;
 
 
 fn main()  {
@@ -51,7 +46,7 @@ fn main()  {
     //     ]
     // };
 
-    if(ui_mode){
+    if ui_mode {
         match eframe::run_native(
             "Shapes",
             eframe::NativeOptions::default(),
