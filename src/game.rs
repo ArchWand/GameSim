@@ -2,12 +2,8 @@ use std::println;
 use std::fmt;
 use std::writeln;
 
-use crate::game::PitChoice::Pit1;
-use crate::game::PitChoice::Pit2;
-use crate::game::PitChoice::Pit3;
-use crate::game::PlayerTurn::Player1;
-use crate::game::PlayerTurn::Player2;
-use crate::player;
+use crate::game::PitChoice::*;
+use crate::game::PlayerTurn::*;
 use crate::player::Player;
 
 pub trait Game {
@@ -19,10 +15,9 @@ pub trait Game {
     // Make Moove 
     fn make_move(&self, state: &mut Self::State, action: Self::Action);
     
-    // Unmake Move
-    fn unmake_move(&self, state: Self::State, action: Self::Action);
-
-    //IsValidMove
+    // Valid moves
+    fn is_valid_move(&self, player: &dyn Player<Self>, action: Self::Action) -> bool;
+    fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<Self::Action>;
 
     fn run(&self);
 }
@@ -64,19 +59,18 @@ impl TryFrom<usize> for PitChoice {
     
     fn try_from(value: usize) -> Result<Self, Self::Error> {
         match value {
-            0  => Pit0,
-            1  => Pit1,
-            2  => Pit2,
-            3  => Pit3,
-            4  => Pit4,
-            5  => Pit5,
-            6  => Pit6,
-            7  => Pit7,
-            8  => Pit8,
-            9  => Pit9,
-            10 => Pit10,
-            11 => Pit11,
-            12 => Pit12,
+            0  => Ok(Pit0),
+            1  => Ok(Pit1),
+            2  => Ok(Pit2),
+            3  => Ok(Pit3),
+            4  => Ok(Pit4),
+            5  => Ok(Pit5),
+            7  => Ok(Pit7),
+            8  => Ok(Pit8),
+            9  => Ok(Pit9),
+            10 => Ok(Pit10),
+            11 => Ok(Pit11),
+            12 => Ok(Pit12),
             _ => Err(()),
         }
     }
@@ -206,10 +200,25 @@ impl Game for Mancala {
 
     }
 
-
-    fn unmake_move(&self, state: MancalaState, action: PitChoice) {
-        todo!();
+    fn is_valid_move(&self, player: &dyn Player<Self>, action: Self::Action) -> bool {
+        let i = action as u8;
+        if player.id() == 0 {
+            i < 6
+        } else {
+            i > 6
+        }
     }
+
+    fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<PitChoice> {
+		let pits = if player.id() == 0 {
+			[Pit0, Pit1, Pit2, Pit3, Pit4, Pit5]
+		} else {
+			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
+		};
+
+		return pits.into_iter().filter(|&p| self.state.board[p as usize] != 0).collect();
+    }
+
     
     fn run(&self){
         let mut state: MancalaState = self.default_state();
