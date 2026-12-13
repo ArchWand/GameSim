@@ -6,13 +6,13 @@ use crate::game::{Game, Mancala, MancalaState, PitChoice::{self, Pit1}};
 
 pub struct App {
     pub mancala: Mancala,
-    pub state: MancalaState,
+    // pub state: MancalaState,
 }
 
 impl App {
     pub fn new(mancala: Mancala) -> Self {
-        let state = mancala.default_state(); 
-        Self { mancala, state }
+        // let state = mancala.default_state(); 
+        Self { mancala}
     }
 }
 
@@ -123,9 +123,9 @@ impl eframe::App for App {
 
             //There is probably some smarter way todo this. Defaulying to pit 1 doesnt make sense, and we want maybe some error emssage. Will come back to this if I feel liek it
 
-            self.mancala.make_move(&mut self.state, pit);
+            self.mancala.make_move(pit);
 
-            println!("{}", self.state);
+            println!("{}", self.mancala.state);
 
             println!("({},{})",pos.x,pos.y);
         }
@@ -174,11 +174,11 @@ impl eframe::App for App {
             pit_index = i_to_pit_index(i);
 
             if let Some(_) = pit_index { 
-                for j in 0..self.state.board[pit_index.unwrap() as usize] {
+                for j in 0..self.mancala.state.board[pit_index.unwrap() as usize] {
                     // painter.add(egui::Shape::ellipse_filled(pos_center(i) + egui::Vec2{x:0.0,y: (j as f32 * 10.0)}, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_color));
-                    painter.add(egui::Shape::ellipse_filled(pos_center(i) + circle_offset(j, self.state.board[pit_index.unwrap() as usize]), egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_color));
+                    painter.add(egui::Shape::ellipse_filled(pos_center(i) + circle_offset(j, self.mancala.state.board[pit_index.unwrap() as usize]), egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_color));
                     // painter.add(egui::Shape::ellipse_stroke(pos_center(i) + egui::Vec2{x:0.0,y: (j as f32 * 10.0)}, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, egui::Stroke::new(1.0, egui::Color32::DARK_GRAY)));
-                    painter.add(egui::Shape::ellipse_stroke(pos_center(i) + circle_offset(j, self.state.board[pit_index.unwrap() as usize]), egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, egui::Stroke::new(2.0, egui::Color32::DARK_GRAY)));
+                    painter.add(egui::Shape::ellipse_stroke(pos_center(i) + circle_offset(j, self.mancala.state.board[pit_index.unwrap() as usize]), egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, egui::Stroke::new(2.0, egui::Color32::DARK_GRAY)));
                 } 
             }
         
