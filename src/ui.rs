@@ -1,3 +1,5 @@
+use core::num;
+
 use eframe::egui::{self, Key::P, Pos2, accesskit::Color};
 
 use crate::game::{Game, Mancala, MancalaState, PitChoice::{self, Pit1}};
@@ -44,6 +46,8 @@ const spacing_x: f32 = 100.0;
 
 const radius: f32 = 40.0;
 
+const fibonachi_angle: f32 = 137.5;
+
 fn pos_to_index( mouse_pos: Pos2) -> Option<u8> {
     let mut dist;
     for i in 0..16 {
@@ -57,6 +61,18 @@ fn pos_to_index( mouse_pos: Pos2) -> Option<u8> {
     None
 }
 
+fn pos_center (i:u8) -> egui::Pos2 {
+    egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x), y: start_y + ((i/8) as f32 * spacing_y)  }
+}
+
+fn circle_offset (j:u8, num:u8) -> egui::Vec2 {
+    egui::Vec2 { x: (radius/2.0) * (j as f32 * 360.0/num as f32).to_radians().sin(), y: (radius/2.0) *(j as f32* 360.0/num as f32).to_radians().cos()}
+}
+
+fn fibonachi_offset (j:u8) -> egui::Vec2 {
+    let fib_rad_scale = 15.0;
+    egui::Vec2 { x: (((j+1) as f32).sqrt() * fib_rad_scale) * ((j+1) as f32 * fibonachi_angle).to_radians().cos(), y: (((j+1) as f32).sqrt() * fib_rad_scale) *((j+1) as f32* fibonachi_angle).to_radians().sin()}
+}
 
 
 impl eframe::App for App {
@@ -77,24 +93,35 @@ impl eframe::App for App {
         }
 
         let painter = ui.painter();
-        let pit;
+        
 
         if let Some(pos) = ui.input(|i| {
             if i.pointer.primary_clicked() { i.pointer.interact_pos() } else { None }
         }) {
-            let pit_index = pos_to_index(Pos2 { x: (pos.x), y: (pos.y) }); 
+            // let pit;
+            // let pit_index = pos_to_index(Pos2 { x: (pos.x), y: (pos.y) }); 
             
-            match pit_index {
-                Some(ind) => {
-                    pit = match PitChoice::try_from(ind as usize) {
-                        Ok(action) => action,
-                        _ => {
-                            Pit1
-                        }
-                    }
-                }
-                None => { pit = Pit1}
-            }
+            // match pit_index {
+            //     Some(ind) => {
+            //         pit = match PitChoice::try_from(ind as usize) {
+            //             Ok(action) => action,
+            //             _ => {
+            //                 Pit1
+            //             }
+            //         }
+            //     }
+            //     None => { pit = Pit1}
+            // }
+
+
+            let pit = match pos_to_index(pos)
+                .and_then(|i| PitChoice::try_from(i as usize).ok()){
+                    Some(v) => v,
+                    None => {println!("Index error"); Pit1 } 
+                    
+                };
+
+            //There is probably some smarter way todo this. Defaulying to pit 1 doesnt make sense, and we want maybe some error emssage. Will come back to this if I feel liek it
 
             self.mancala.make_move(&mut self.state, pit);
 
@@ -135,6 +162,7 @@ impl eframe::App for App {
 
        
         for i in 0..16 {
+        // for i in 0..2{
             //Top Row Circles
             painter.add(egui::Shape::ellipse_filled(egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x), y: start_y + ((i/8) as f32 * spacing_y) }, egui::Vec2 { x: radius, y: radius * (spacing_y/spacing_x)}, pocket_color));
 
@@ -147,11 +175,13 @@ impl eframe::App for App {
 
             if let Some(_) = pit_index { 
                 for j in 0..self.state.board[pit_index.unwrap() as usize] {
-                    painter.add(egui::Shape::ellipse_filled(egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x) + (j as f32 * 10.0), y: start_y + ((i/8) as f32 * spacing_y)  }, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_color));
+                    // painter.add(egui::Shape::ellipse_filled(pos_center(i) + egui::Vec2{x:0.0,y: (j as f32 * 10.0)}, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_color));
+                    painter.add(egui::Shape::ellipse_filled(pos_center(i) + circle_offset(j, self.state.board[pit_index.unwrap() as usize]), egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_color));
+                    // painter.add(egui::Shape::ellipse_stroke(pos_center(i) + egui::Vec2{x:0.0,y: (j as f32 * 10.0)}, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, egui::Stroke::new(1.0, egui::Color32::DARK_GRAY)));
+                    painter.add(egui::Shape::ellipse_stroke(pos_center(i) + circle_offset(j, self.state.board[pit_index.unwrap() as usize]), egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, egui::Stroke::new(2.0, egui::Color32::DARK_GRAY)));
                 } 
             }
         
-            // painter.add(egui::Shape::ellipse_stroke(egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x), y: start_y + ((i/8) as f32 * spacing_y)  }, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, egui::Stroke::new(1.0, egui::Color32::DARK_GRAY)));
         }
      
 

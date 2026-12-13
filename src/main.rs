@@ -19,9 +19,12 @@ fn main() -> eframe::Result {
     println!("");
     println!("Start");
 
+    let default_pocket_count=4;
+    let dpc = default_pocket_count;
+
     eframe::run_native(
         "Shapes",
         eframe::NativeOptions::default(),
-        Box::new(|_cc| Ok(Box::new(App { mancala: Mancala, state: MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 } }))),
+        Box::new(|_cc| Ok(Box::new(App { mancala: Mancala, state: MancalaState { board: [dpc,dpc,dpc,dpc,dpc,dpc,0,dpc,dpc,dpc,dpc,dpc,dpc,0], playerturn: PlayerTurn::Player1 } }))),
     )
 }
