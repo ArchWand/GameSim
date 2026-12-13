@@ -41,4 +41,8 @@ impl Player<Mancala> for HumanPlayer {
 			return Some(action);
 		}
 	}
+	
+	fn is_interactive(&self) -> bool {
+		true
+	}
 }

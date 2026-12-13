@@ -116,3 +116,6 @@ fn end_game_test_1() {
     game.state.make_move(Pit3);
     assert_eq!(game.state.board,                                  [0,0,0,0,0,0, 6, 0,0,0,0,0,0, 12]);
 }
+
+//Test Legal Move.
+//Slow Down Move animation

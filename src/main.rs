@@ -5,6 +5,7 @@ mod player;
 mod tests;
 
 mod ui;
+mod UI;
 
 use game::{Game, Mancala, MancalaState, PlayerTurn};
 use player::human::HumanPlayer;
@@ -29,8 +30,9 @@ fn main()  {
             playerturn: PlayerTurn::Player1 
         }, [
             Box::new(HumanPlayer::new(0, "Player 1")),
+            // Box::new(RandomPlayer),
             // Box::new(HumanPlayer::new(1, "Player 2")),
-            Box::new(MinimaxPlayer),
+            Box::new(RandomPlayer),
 
     ]);
 
@@ -50,7 +52,7 @@ fn main()  {
         match eframe::run_native(
             "Shapes",
             eframe::NativeOptions::default(),
-            Box::new(|_cc| Ok(Box::new(App {mancala} ))),
+            Box::new(|_cc| Ok(Box::new(App {mancala, move_at: None } ))),
         ) {
             Ok(_) => {},
             Err(_) => {println!("There was a rendering Error")}

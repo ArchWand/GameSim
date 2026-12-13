@@ -6,14 +6,19 @@ use crate::game::{Game, Mancala, PitChoice, PitChoice::*, PlayerTurn::*, State};
 
 pub struct App {
     pub mancala: Mancala,
+
+    pub move_at: Option<f64>
+
     // pub state: MancalaState,
 }
 
 impl App {
     pub fn new(mancala: Mancala) -> Self {
         // let state = mancala.default_state(); 
-        Self { mancala}
+        Self { mancala, move_at: None }
     }
+
+    
 }
 
 fn i_to_pit_index(i:u8) -> Option<u8>{
@@ -78,7 +83,29 @@ fn fibonachi_offset (j:u8) -> egui::Vec2 {
 impl eframe::App for App {
     // let state = Mancala;
 
+    
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+
+        let now = ui.input(|i| i.time);
+
+        
+        match self.move_at {
+            None => {
+                // self.move_at = Some(now + 3.0);
+                ();
+            },
+            Some(t) if now >= t => {
+                println!("MOVE!");
+                self.mancala.execute_make_move();
+                self.move_at = None;
+                // ();
+            },
+            Some(t) => {
+                println!("{}, Now:{}",t,now);
+            }
+        }
+         
 
         //Loop
             //Take Player Whose Turn it is
@@ -93,8 +120,11 @@ impl eframe::App for App {
         }
 
         let painter = ui.painter();
-        
-        if(self.mancala.state.playerturn == Player1){
+
+        let idx = match self.mancala.state.playerturn { Player1 => 0, Player2 => 1 };
+        let human_turn = self.mancala.players[idx].is_interactive();
+         
+        if(human_turn){
             //Apply move to board
             // self.mancala.make_move(self.mancala.players[0].choose_move(&self.mancala).unwrap_or(Pit0));
 
@@ -109,7 +139,9 @@ impl eframe::App for App {
                     };
 
                 	if (self.mancala.state.is_valid_move(pit)){
+
                         self.mancala.state.make_move(pit);
+
                     } else {
                         println!("not a valid pit.");   
                     }
@@ -121,11 +153,17 @@ impl eframe::App for App {
             }
 
         } else {
-            self.mancala.state.make_move(self.mancala.players[1].choose_move(&self.mancala.state).unwrap_or(Pit7));
-            // self.make_move( Pit1);
-        }
-
-        
+            match self.move_at {
+                None => {
+                    self.mancala.schedule_make_move(self.mancala.players[idx].choose_move(&self.mancala.state).unwrap_or(Pit7));
+                    // self.make_move( Pit1);
+                    self.move_at = Some(now + 1.0);
+                },
+                Some(t) => {
+                    ();
+                }
+            }
+        }           
 
         if ui.input(|i| i.key_pressed(egui::Key::Enter)) { 
             println!("Enter");

@@ -17,8 +17,12 @@ pub trait State {
 
 pub trait Game: Sized {
     type State: State;
+    type Action;
 
     fn run(&mut self);
+
+    fn schedule_make_move(&mut self, action: Self::Action);
+    fn execute_make_move(&mut self);
 }
 
 #[derive(Clone, Copy)]
@@ -147,7 +151,7 @@ impl State for MancalaState {
         //Turn update
         if Mancala::player_home_index(&self.playerturn) == pit_index {
             //Dont Turn Update
-            println!("{pit_index} is your home! Play again.");
+            // println!("{pit_index} is your home! Play again.");
         }else{
             match self.playerturn {
                 Player1 => {
@@ -179,11 +183,13 @@ impl State for MancalaState {
 
 		return pits.into_iter().filter(|&p| self.board[p as usize] != 0).collect();
     }
+    
 }
 
 pub struct Mancala {
     pub(crate) state: MancalaState,
-    pub players: [Box<dyn Player<Mancala>>; 2]
+    pub players: [Box<dyn Player<Mancala>>; 2],
+    pub pending_game_state: Option<PitChoice>
 }
 
 impl Mancala {
@@ -192,7 +198,7 @@ impl Mancala {
     const NUM_PITS_AND_STORES: usize = Mancala::NUM_PITS + Mancala::NUM_STORES ; 
 
     pub fn new(state: MancalaState, players: [Box<dyn Player<Mancala>>; 2]) -> Self {
-        Self { state, players }
+        Self { state, players, pending_game_state: None }
     }
 
     fn is_player_side(player: &PlayerTurn, pit_index: usize ) -> bool {
@@ -227,6 +233,7 @@ impl Mancala {
 
 impl Game for Mancala {
     type State = MancalaState;
+    type Action = PitChoice;
 
     fn run(&mut self) -> (){
 
@@ -245,4 +252,14 @@ impl Game for Mancala {
             println!("{}", self.state);
         }
     }
+
+    fn schedule_make_move(&mut self, action: Self::Action) {
+        self.pending_game_state = Some(action);
+    }
+    
+    fn execute_make_move(&mut self) {
+        if let Some(a) = self.pending_game_state { self.state.make_move(a);}
+    }
+    
+    
 }

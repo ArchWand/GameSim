@@ -10,6 +10,9 @@ impl Player<Mancala> for MinimaxPlayer {
 	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
 		find_best_move(&state, state.playerturn, 7).0
 	}
+	fn is_interactive(&self) -> bool {
+		false
+	}
 }
 
 fn find_best_move(state: &MancalaState, alpha: PlayerTurn, depth: u8) -> (Option<PitChoice>, i32) {
