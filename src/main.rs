@@ -5,7 +5,6 @@ mod player;
 mod tests;
 
 mod ui;
-mod UI;
 
 use std::fmt::Error;
 

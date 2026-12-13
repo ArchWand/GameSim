@@ -2,7 +2,7 @@ use core::num;
 
 use eframe::egui::{self, Key::P, Pos2, accesskit::Color};
 
-use crate::game::{Game, Mancala, MancalaState, PitChoice::*, PlayerTurn::*, State};
+use crate::game::{Game, Mancala, PitChoice, PitChoice::*, PlayerTurn::*, State};
 
 pub struct App {
     pub mancala: Mancala,
@@ -109,7 +109,7 @@ impl eframe::App for App {
                     };
 
                 	if (self.mancala.state.is_valid_move(pit)){
-                        self.mancala.make_move(pit);
+                        self.mancala.state.make_move(pit);
                     } else {
                         println!("not a valid pit.");   
                     }
