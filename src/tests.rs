@@ -8,6 +8,16 @@ fn move_from_pit1_1() {
     let mut state = MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 };
     game.make_move(&mut state, Pit1);
     assert_eq!(state.board, [4, 0, 5, 5, 5, 5, 0, 4, 4, 4, 4, 4, 4, 0]);
+    assert_eq!(state.playerturn, PlayerTurn::Player2)
+}
+
+#[test]
+fn move_from_pits_player_turn() {
+    let game = Mancala;
+    let mut state = MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 };
+    game.make_move(&mut state, Pit2);
+    assert_eq!(state.board, [4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0]);
+    assert_eq!(state.playerturn, PlayerTurn::Player1)
 }
 
 #[test]
@@ -66,6 +76,14 @@ fn capture_test_3() {
     game.make_move(&mut state, Pit7);
     assert_eq!(state.board,                             [2,0,5,0,4,4, 3, 0,1,0,3,2,1, 14]);
 }
+
+// #[test]
+// fn capture_test_4() {
+//     let game = Mancala;
+//     let mut state = MancalaState { board: [1,1,2,8,2,0, 10, 8,6,1,0,2,7, 0], playerturn: PlayerTurn::Player2 };
+//     game.make_move(&mut state, Pit7);
+//     assert_eq!(state.board,                             [1,1,2,8,2,0, 10, 8,6,1,0,2,7, 0]);
+// }
 
 #[test]
 fn end_game_test_1() {

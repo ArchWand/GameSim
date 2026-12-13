@@ -77,7 +77,7 @@ impl TryFrom<usize> for PitChoice {
     }
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Debug)]
 pub enum PlayerTurn {
     Player1,
     Player2
@@ -168,7 +168,7 @@ impl Game for Mancala {
         
         //If you End on your side and the Opponents Blank, Capture
         let opposite_pit_index = Mancala::num_pits - pit_index;
-        if(state.board[pit_index] == 1 && state.board[opposite_pit_index] > 0 && Mancala::is_player_side(&state.playerturn, pit_index) ) {
+        if(state.board[pit_index] == 1 && state.board[opposite_pit_index] > 0 && Mancala::is_player_side(&state.playerturn, pit_index) && pit_index != Mancala::player_home_index(&state.playerturn) ) {
             let captured_total = 1 + state.board[opposite_pit_index];
             state.board[pit_index] = 0;
             state.board[opposite_pit_index] = 0;
@@ -198,6 +198,20 @@ impl Game for Mancala {
             }
         }
 
+        //Turn update
+        if(Mancala::player_home_index(&state.playerturn) == pit_index){
+            //Dont Turn Update
+            println!("{pit_index} is your home! Play again.");
+        }else{
+            match state.playerturn {
+                Player1 => {
+                    state.playerturn = Player2;
+                },
+                Player2 => {
+                    state.playerturn = Player1;
+                }
+            }
+        }
 
     }
 

@@ -1,6 +1,6 @@
-use eframe::egui::{self, Pos2, accesskit::Color};
+use eframe::egui::{self, Key::P, Pos2, accesskit::Color};
 
-use crate::game::{Game, Mancala, MancalaState, PitChoice::Pit1};
+use crate::game::{Game, Mancala, MancalaState, PitChoice::{self, Pit1}};
 
 pub struct App {
     pub mancala: Mancala,
@@ -36,6 +36,29 @@ fn i_to_pit_index(i:u8) -> Option<u8>{
     }
 }
 
+const start_x: f32 = 50.0;
+const start_y: f32 = 200.0;
+
+const spacing_y: f32 = 100.0;
+const spacing_x: f32 = 100.0;
+
+const radius: f32 = 40.0;
+
+fn pos_to_index( mouse_pos: Pos2) -> Option<u8> {
+    let mut dist;
+    for i in 0..16 {
+        let circ_pos = egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x), y: start_y + ((i/8) as f32 * spacing_y) };
+        dist = mouse_pos.distance(circ_pos);
+        if (dist < radius) {
+            return i_to_pit_index(i)
+        }
+    }
+
+    None
+}
+
+
+
 impl eframe::App for App {
     // let state = Mancala;
 
@@ -54,29 +77,44 @@ impl eframe::App for App {
         }
 
         let painter = ui.painter();
+        let pit;
 
         if let Some(pos) = ui.input(|i| {
             if i.pointer.primary_clicked() { i.pointer.interact_pos() } else { None }
         }) {
+            let pit_index = pos_to_index(Pos2 { x: (pos.x), y: (pos.y) }); 
+            
+            match pit_index {
+                Some(ind) => {
+                    pit = match PitChoice::try_from(ind as usize) {
+                        Ok(action) => action,
+                        _ => {
+                            Pit1
+                        }
+                    }
+                }
+                None => { pit = Pit1}
+            }
+
+            self.mancala.make_move(&mut self.state, pit);
+
+            println!("{}", self.state);
+
             println!("({},{})",pos.x,pos.y);
         }
 
         if ui.input(|i| i.key_pressed(egui::Key::Enter)) { 
             println!("Enter");
-            self.mancala.make_move(&mut self.state, Pit1);
+            // self.mancala.make_move(&mut self.state, Pit1);
         }
 
         //Background (800,600) bounds
         let bg = egui::Rect::from_min_size(egui::pos2(0.0, 00.0), egui::vec2(800.0, 600.0));
         painter.rect_filled(bg, 0.0, egui::Color32::LIGHT_GRAY);
 
-        let start_x: f32 = 50.0;
-        let start_y: f32 = 200.0;
+        
 
-        let spacing_y: f32 = 100.0;
-        let spacing_x: f32 = 100.0;
-
-        let radius: f32 = 40.0;
+        
 
         let shading_shift: f32 = 2.0;
 
