@@ -171,9 +171,19 @@ impl eframe::App for App {
         }
 
         //Background (800,600) bounds
-        let bg = egui::Rect::from_min_size(egui::pos2(0.0, 00.0), egui::vec2(800.0, 600.0));
+        let bg = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
         painter.rect_filled(bg, 0.0, egui::Color32::LIGHT_GRAY);
 
+
+        //Turn Indicator
+        let rectangle_turn;
+        if(self.mancala.state.playerturn == Player1){
+            rectangle_turn = egui::Rect::from_min_size(egui::pos2(start_x + spacing_x, start_y+spacing_y-radius), egui::vec2(((spacing_x) * 5.0), radius * 2.0));
+            painter.rect_filled(rectangle_turn, 2, egui::Color32::GREEN ); 
+        }else {
+            rectangle_turn = egui::Rect::from_min_size(egui::pos2(start_x + spacing_x, start_y- radius), egui::vec2(((spacing_x) * 5.0), radius * 2.0));
+            painter.rect_filled(rectangle_turn, 2, egui::Color32::RED ); 
+        }
         
 
         
@@ -188,13 +198,13 @@ impl eframe::App for App {
 
         let stone_circle_radius: f32 = 10.0;
 
+
+        //Pocket Cylander Joiners
         let rectangle = egui::Rect::from_min_size(egui::pos2(start_x - radius, start_y), egui::vec2(radius * 2.0, spacing_y));
         painter.rect_filled(rectangle, 0, pocket_color );
 
         let rectangle2 = egui::Rect::from_min_size(egui::pos2(start_x - radius + (7.0 * spacing_x), start_y), egui::vec2(radius * 2.0, spacing_y));
         painter.rect_filled(rectangle2, 0, pocket_color );
-
-
        
         for i in 0..16 {
         // for i in 0..2{
@@ -219,7 +229,26 @@ impl eframe::App for App {
         
         }
      
+        //Eval Bar
 
+        let eval_start_x:f32 = start_x + spacing_x;
+        let eval_start_y:f32 = 400.0;
+        let eval_bg_color = egui::Color32::GREEN;     
+
+        let pocket_diff = 0;
+
+        //0  ,-48 ,0
+        //50 , 0  ,48
+        //100, 48 ,96
+
+        // let percent_score = 50.0;
+        let percent_score:f32 = (pocket_diff + 48) as f32 * (100.0/96.0);
+
+        let rectangle_e = egui::Rect::from_min_size(egui::pos2(eval_start_x, eval_start_y), egui::vec2(((spacing_x) * 5.0) * (percent_score/100.0), radius/2.0));
+        painter.rect_filled(rectangle_e, 2, eval_bg_color );
+        
+        let rectangle_b = egui::Rect::from_min_size(egui::pos2(eval_start_x, eval_start_y), egui::vec2((spacing_x) * 5.0, radius/2.0));
+        painter.rect_stroke(rectangle_b, 2, egui::Stroke::new(3.0, egui::Color32::DARK_GRAY), egui::StrokeKind::Outside );
 
     }
 }
