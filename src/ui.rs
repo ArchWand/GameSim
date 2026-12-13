@@ -102,7 +102,8 @@ impl eframe::App for App {
                 // ();
             },
             Some(t) => {
-                println!("{}, Now:{}",t,now);
+                // println!("{}, Now:{}",t,now);
+                ();
             }
         }
          
@@ -235,7 +236,11 @@ impl eframe::App for App {
         let eval_start_y:f32 = 400.0;
         let eval_bg_color = egui::Color32::GREEN;     
 
+        // !!!TODO Only recalculate on Move
+        // !!!TODO Not Need Mouse Drag.
         let pocket_diff = crate::player::minimax::minimax(&self.mancala.state, Player1, 5);
+        
+
         // let pocket_diff;
         // println!("{} EVAL")
 
