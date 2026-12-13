@@ -2,7 +2,7 @@ use core::num;
 
 use eframe::egui::{self, Key::P, Pos2, accesskit::Color};
 
-use crate::game::{Game, Mancala, MancalaState, PitChoice::{self, Pit1}};
+use crate::game::{Game, Mancala, MancalaState, PitChoice::{self, Pit0, Pit1, Pit7}, PlayerTurn::Player1, State};
 
 pub struct App {
     pub mancala: Mancala,
@@ -94,41 +94,38 @@ impl eframe::App for App {
 
         let painter = ui.painter();
         
+        if(self.mancala.state.playerturn == Player1){
+            //Apply move to board
+            // self.mancala.make_move(self.mancala.players[0].choose_move(&self.mancala).unwrap_or(Pit0));
 
-        if let Some(pos) = ui.input(|i| {
-            if i.pointer.primary_clicked() { i.pointer.interact_pos() } else { None }
-        }) {
-            // let pit;
-            // let pit_index = pos_to_index(Pos2 { x: (pos.x), y: (pos.y) }); 
-            
-            // match pit_index {
-            //     Some(ind) => {
-            //         pit = match PitChoice::try_from(ind as usize) {
-            //             Ok(action) => action,
-            //             _ => {
-            //                 Pit1
-            //             }
-            //         }
-            //     }
-            //     None => { pit = Pit1}
-            // }
+            if let Some(pos) = ui.input(|i| {
+                if i.pointer.primary_clicked() { i.pointer.interact_pos() } else { None }
+            }) {
+                let pit = match pos_to_index(pos)
+                    .and_then(|i| PitChoice::try_from(i as usize).ok()){
+                        Some(v) => v,
+                        None => {println!("Index error"); Pit1 } 
+                        
+                    };
 
+                	if (self.mancala.state.is_valid_move(pit)){
+                        self.mancala.make_move(pit);
+                    } else {
+                        println!("not a valid pit.");   
+                    }
+                  
+                //There is probably some smarter way todo this. Defaulying to pit 1 doesnt make sense, and we want maybe some error emssage. Will come back to this if I feel liek it
 
-            let pit = match pos_to_index(pos)
-                .and_then(|i| PitChoice::try_from(i as usize).ok()){
-                    Some(v) => v,
-                    None => {println!("Index error"); Pit1 } 
-                    
-                };
+                println!("{}", self.mancala.state);
+                println!("({},{})",pos.x,pos.y);
+            }
 
-            //There is probably some smarter way todo this. Defaulying to pit 1 doesnt make sense, and we want maybe some error emssage. Will come back to this if I feel liek it
-
-            self.mancala.make_move(pit);
-
-            println!("{}", self.mancala.state);
-
-            println!("({},{})",pos.x,pos.y);
+        } else {
+            self.mancala.make_move(self.mancala.players[1].choose_move(&self.mancala).unwrap_or(Pit7));
+            // self.make_move( Pit1);
         }
+
+        
 
         if ui.input(|i| i.key_pressed(egui::Key::Enter)) { 
             println!("Enter");

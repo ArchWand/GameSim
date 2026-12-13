@@ -5,6 +5,7 @@ mod player;
 mod tests;
 
 mod ui;
+mod UI;
 
 use std::fmt::Error;
 
@@ -22,7 +23,7 @@ fn main()  {
     println!("");
     println!("Start");
 
-    let ui_mode: bool = false;
+    let ui_mode: bool = true;
 
     let default_pocket_count=4;
     let dpc = default_pocket_count;
