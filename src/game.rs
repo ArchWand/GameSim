@@ -167,14 +167,16 @@ impl Game for Mancala {
         }
         
         //If you End on your side and the Opponents Blank, Capture
-        let opposite_pit_index = Mancala::num_pits - pit_index;
-        if(state.board[pit_index] == 1 && state.board[opposite_pit_index] > 0 && Mancala::is_player_side(&state.playerturn, pit_index) && pit_index != Mancala::player_home_index(&state.playerturn) ) {
-            let captured_total = 1 + state.board[opposite_pit_index];
-            state.board[pit_index] = 0;
-            state.board[opposite_pit_index] = 0;
-            state.board[Mancala::state_home_index(state)] += captured_total;
-        } 
-
+        if(pit_index != 6 && pit_index != 13){
+            let opposite_pit_index = Mancala::num_pits - pit_index;
+            if(state.board[pit_index] == 1 && state.board[opposite_pit_index] > 0 && Mancala::is_player_side(&state.playerturn, pit_index) && pit_index != Mancala::player_home_index(&state.playerturn) ) {
+                let captured_total = 1 + state.board[opposite_pit_index];
+                state.board[pit_index] = 0;
+                state.board[opposite_pit_index] = 0;
+                state.board[Mancala::state_home_index(state)] += captured_total;
+            } 
+        }
+        
         //Check if your side of the board is empty, and clear the side
         let sum_p1_side: u8 = state.board[0..6].iter().sum();
         let sum_p2_side: u8 = state.board[7..13].iter().sum();
