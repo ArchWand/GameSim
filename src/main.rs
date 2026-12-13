@@ -9,6 +9,7 @@ mod ui;
 use game::{Game, Mancala, MancalaState, PlayerTurn};
 use player::human::HumanPlayer;
 use player::minimax::MinimaxPlayer;
+use player::minimax2::MinimaxPlayer2;
 use player::random::RandomPlayer;
 use ui::App;
 
@@ -28,10 +29,11 @@ fn main()  {
             board: [dpc,dpc,dpc,dpc,dpc,dpc,0,dpc,dpc,dpc,dpc,dpc,dpc,0], 
             playerturn: PlayerTurn::Player1 
         }, [
-            Box::new(HumanPlayer::new(0, "Player 1")),
-            // Box::new(RandomPlayer),
+            // Box::new(HumanPlayer::new(0, "Player 1")),
             // Box::new(HumanPlayer::new(1, "Player 2")),
-            Box::new(RandomPlayer),
+            // Box::new(RandomPlayer),
+            Box::new(MinimaxPlayer),
+            Box::new(MinimaxPlayer2),
 
     ]);
 
