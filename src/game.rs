@@ -221,7 +221,7 @@ impl Game for Mancala {
 			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
 		};
 
-		return pits.into_iter().filter(|&p| self.default_state().board[p as usize] != 0).collect();
+		return pits.into_iter().filter(|&p| state.board[p as usize] != 0).collect();
     }
 
     
