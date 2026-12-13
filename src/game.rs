@@ -18,6 +18,7 @@ pub trait Game {
     // Valid moves
     fn is_valid_move(&self, player: &dyn Player<Self>, action: Self::Action) -> bool;
     fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<Self::Action>;
+    fn valid_moves_at(&self, player: &dyn Player<Self>, state: Self::State) -> Vec<Self::Action>;
 
     fn run(&self);
 }
@@ -210,6 +211,10 @@ impl Game for Mancala {
     }
 
     fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<PitChoice> {
+        self.valid_moves_at(player, self.default_state())
+    }
+
+    fn valid_moves_at(&self, player: &dyn Player<Self>, state: Self::State) -> Vec<Self::Action> {
 		let pits = if player.id() == 0 {
 			[Pit0, Pit1, Pit2, Pit3, Pit4, Pit5]
 		} else {

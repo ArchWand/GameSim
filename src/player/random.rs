@@ -1,6 +1,6 @@
 use rand::seq::IndexedRandom;
 
-use crate::game::{Mancala, PitChoice};
+use crate::game::{Game, Mancala, PitChoice};
 use crate::player::Player;
 
 pub struct RandomPlayer {
