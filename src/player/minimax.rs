@@ -1,10 +1,16 @@
 use core::clone::Clone;
 use core::option::Option::None;
 
-use crate::game::{Mancala, MancalaState, PitChoice, PlayerTurn, State};
+use crate::game::{Mancala, MancalaState, PitChoice, PlayerTurn, PlayerTurn::*, State};
 use crate::player::Player;
 
 pub struct MinimaxPlayer;
+
+impl Player<Mancala> for MinimaxPlayer {
+	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
+		find_best_move(&state, state.playerturn, 7).0
+	}
+}
 
 fn find_best_move(state: &MancalaState, alpha: PlayerTurn, depth: u8) -> (Option<PitChoice>, i32) {
 	let mut best_move = None;
@@ -15,7 +21,7 @@ fn find_best_move(state: &MancalaState, alpha: PlayerTurn, depth: u8) -> (Option
 	};
 
 	if depth == 0 {
-		return (best_move, best_heuristic)
+		return (best_move, eval_heuristic(&state, alpha))
 	}
 
 	let is_max = state.playerturn == alpha;
@@ -32,8 +38,6 @@ fn find_best_move(state: &MancalaState, alpha: PlayerTurn, depth: u8) -> (Option
 	(best_move, best_heuristic)
 }
 
-impl Player<Mancala> for MinimaxPlayer {
-	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
-		find_best_move(&state, state.playerturn, 7).0
-	}
+fn eval_heuristic(state: &MancalaState, alpha: PlayerTurn) -> i32 {
+	(state.board[7] as i32 - state.board[13] as i32) * (if alpha == Player1 { 1 } else { -1 })
 }

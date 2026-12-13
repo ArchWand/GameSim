@@ -14,6 +14,7 @@ use player::human::HumanPlayer;
 
 use crate::game::Game;
 use crate::game::PlayerTurn;
+use crate::player::minimax::MinimaxPlayer;
 use crate::player::random::RandomPlayer;
 use crate::ui::App;
 
@@ -34,7 +35,7 @@ fn main()  {
         }, [
             Box::new(HumanPlayer::new(0, "Player 1")),
             // Box::new(HumanPlayer::new(1, "Player 2")),
-            Box::new(RandomPlayer),
+            Box::new(MinimaxPlayer),
 
     ]);
 

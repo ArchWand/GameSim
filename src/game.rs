@@ -18,9 +18,6 @@ pub trait State {
 pub trait Game: Sized {
     type State: State;
 
-    fn get_state(&self) -> Self::State;
-    fn default_state(&self) -> Self::State;
-
     fn run(&mut self);
 }
 
@@ -230,14 +227,6 @@ impl Mancala {
 
 impl Game for Mancala {
     type State = MancalaState;
-
-    fn get_state(&self) -> Self::State {
-        self.state
-    }
-
-    fn default_state(&self) -> MancalaState {
-        MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
-    }
 
     fn run(&mut self) -> (){
 
