@@ -232,12 +232,6 @@ impl Game for Mancala {
 
         println!("{}", state);
         
-        //Loop
-            //Take Player Whose Turn it is
-            //Ask for Their Move
-                //Match Player Type
-                    // Human: Prompt Terminal
-                    // AI: Run Expectimax
-            //Apply move to board
+        
     }
 }

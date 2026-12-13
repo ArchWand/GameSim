@@ -1,0 +1,122 @@
+use eframe::egui::{self, Pos2, accesskit::Color};
+
+use crate::game::{Game, Mancala, MancalaState, PitChoice::Pit1};
+
+pub struct App {
+    pub mancala: Mancala,
+    pub state: MancalaState,
+}
+
+impl App {
+    pub fn new(mancala: Mancala) -> Self {
+        let state = mancala.default_state(); 
+        Self { mancala, state }
+    }
+}
+
+fn i_to_pit_index(i:u8) -> Option<u8>{
+    match i {
+        0 => Some(13),
+        1 => Some(12),
+        2 => Some(11),
+        3 => Some(10),
+        4 => Some(9),
+        5 => Some(8),
+        6 => Some(7),
+        //7 => -1
+        //8 => -1,
+        9 => Some(0),
+        10 => Some(1),
+        11 => Some(2),
+        12 => Some(3),
+        13 => Some(4),
+        14 => Some(5),
+        15 => Some(6),
+        _ => None
+    }
+}
+
+impl eframe::App for App {
+    // let state = Mancala;
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+
+        //Loop
+            //Take Player Whose Turn it is
+            //Ask for Their Move
+                //Match Player Type
+                    // Human: Prompt Terminal
+                    // AI: Run Expectimax
+            //Apply move to board
+
+        if ui.input(|i| i.key_pressed(egui::Key::Q)) { 
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+
+        let painter = ui.painter();
+
+        if let Some(pos) = ui.input(|i| {
+            if i.pointer.primary_clicked() { i.pointer.interact_pos() } else { None }
+        }) {
+            println!("({},{})",pos.x,pos.y);
+        }
+
+        if ui.input(|i| i.key_pressed(egui::Key::Enter)) { 
+            println!("Enter");
+            self.mancala.make_move(&mut self.state, Pit1);
+        }
+
+        //Background (800,600) bounds
+        let bg = egui::Rect::from_min_size(egui::pos2(0.0, 00.0), egui::vec2(800.0, 600.0));
+        painter.rect_filled(bg, 0.0, egui::Color32::LIGHT_GRAY);
+
+        let start_x: f32 = 50.0;
+        let start_y: f32 = 200.0;
+
+        let spacing_y: f32 = 100.0;
+        let spacing_x: f32 = 100.0;
+
+        let radius: f32 = 40.0;
+
+        let shading_shift: f32 = 2.0;
+
+        let stone_radius: f32 = 10.0;
+
+        let pocket_color = egui::Color32::BROWN;   
+        let stone_color = egui::Color32::LIGHT_BLUE;     
+        let stone_shade_color = egui::Color32::from_rgb(113,176,190);
+
+        let stone_circle_radius: f32 = 10.0;
+
+        let rectangle = egui::Rect::from_min_size(egui::pos2(start_x - radius, start_y), egui::vec2(radius * 2.0, spacing_y));
+        painter.rect_filled(rectangle, 0, pocket_color );
+
+        let rectangle2 = egui::Rect::from_min_size(egui::pos2(start_x - radius + (7.0 * spacing_x), start_y), egui::vec2(radius * 2.0, spacing_y));
+        painter.rect_filled(rectangle2, 0, pocket_color );
+
+
+       
+        for i in 0..16 {
+            //Top Row Circles
+            painter.add(egui::Shape::ellipse_filled(egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x), y: start_y + ((i/8) as f32 * spacing_y) }, egui::Vec2 { x: radius, y: radius * (spacing_y/spacing_x)}, pocket_color));
+
+            //Top Row Stones
+            // painter.add(egui::Shape::ellipse_filled(egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x) + shading_shift, y: start_y + ((i/8) as f32 * spacing_y) + shading_shift  }, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_shade_color));
+            
+            //;
+            let mut pit_index;
+            pit_index = i_to_pit_index(i);
+
+            if let Some(_) = pit_index { 
+                for j in 0..self.state.board[pit_index.unwrap() as usize] {
+                    painter.add(egui::Shape::ellipse_filled(egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x) + (j as f32 * 10.0), y: start_y + ((i/8) as f32 * spacing_y)  }, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, stone_color));
+                } 
+            }
+        
+            // painter.add(egui::Shape::ellipse_stroke(egui::Pos2 { x: start_x + ((i%8) as f32 * spacing_x), y: start_y + ((i/8) as f32 * spacing_y)  }, egui::Vec2 { x: stone_radius, y: stone_radius * (spacing_y/spacing_x)}, egui::Stroke::new(1.0, egui::Color32::DARK_GRAY)));
+        }
+     
+
+
+    }
+}
