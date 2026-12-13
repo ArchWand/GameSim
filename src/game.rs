@@ -10,6 +10,7 @@ pub trait Game {
     type State;
     type Action;
 
+    fn get_state(&self) -> Self::State;
     fn default_state(&self) -> Self::State;
 
     // Make Moove 
@@ -82,6 +83,8 @@ pub enum PlayerTurn {
     Player1,
     Player2
 }
+
+#[derive(Clone, Copy)]
 pub struct MancalaState {
     pub board: [u8; 14],
     pub playerturn: PlayerTurn
@@ -100,7 +103,9 @@ impl fmt::Display for MancalaState {
     }
 }
 
-pub struct Mancala;
+pub struct Mancala {
+    state: MancalaState
+}
 
 impl Mancala {
     const num_pits: usize = 12; 
@@ -140,6 +145,10 @@ impl Mancala {
 impl Game for Mancala {
     type State = MancalaState;
     type Action = PitChoice; //This could be tuple of (Pitchoice, capture_decission: bool), which would be check if you capture.
+
+    fn get_state(&self) -> Self::State {
+        self.state
+    }
 
     fn default_state(&self) -> MancalaState {
         MancalaState { board: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], playerturn: PlayerTurn::Player1 }
