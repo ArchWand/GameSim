@@ -27,7 +27,7 @@ impl Player<Mancala> for MinimaxPlayer {
 	}
 }
 
-fn minimax(state: &MancalaState, max_player: PlayerTurn, depth: u8) -> i32 {
+pub(crate) fn minimax(state: &MancalaState, max_player: PlayerTurn, depth: u8) -> i32 {
 	if depth == 0 {
 		return eval_heuristic(&state, max_player);
 	}

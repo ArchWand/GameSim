@@ -235,7 +235,9 @@ impl eframe::App for App {
         let eval_start_y:f32 = 400.0;
         let eval_bg_color = egui::Color32::GREEN;     
 
-        let pocket_diff = 0;
+        let pocket_diff = crate::player::minimax::minimax(&self.mancala.state, Player1, 5);
+        // let pocket_diff;
+        // println!("{} EVAL")
 
         //0  ,-48 ,0
         //50 , 0  ,48
@@ -249,6 +251,9 @@ impl eframe::App for App {
         
         let rectangle_b = egui::Rect::from_min_size(egui::pos2(eval_start_x, eval_start_y), egui::vec2((spacing_x) * 5.0, radius/2.0));
         painter.rect_stroke(rectangle_b, 2, egui::Stroke::new(3.0, egui::Color32::DARK_GRAY), egui::StrokeKind::Outside );
+        
+        let rectangle_line = egui::Rect::from_min_size(egui::pos2(eval_start_x + (spacing_x * 2.5) - 2.5, eval_start_y), egui::vec2(5.0, radius/2.0));
+        painter.rect_filled(rectangle_line, 2, egui::Color32::DARK_GRAY);
 
     }
 }
