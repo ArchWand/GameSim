@@ -1,17 +1,12 @@
 use rand::seq::IndexedRandom;
 
-use crate::game::{Game, Mancala, PitChoice};
+use crate::game::{Mancala, PitChoice, State};
 use crate::player::Player;
 
-pub struct RandomPlayer {
-	id: u8,
-	name: String
-}
+pub struct RandomPlayer;
 
 impl Player<Mancala> for RandomPlayer {
-	fn id(&self) -> u8 { self.id }
-
 	fn choose_move(&self, game: &Mancala) -> Option<PitChoice> {
-		game.valid_moves(self).choose(&mut rand::rng()).copied()
+		game.state.valid_moves().choose(&mut rand::rng()).copied()
 	}
 }

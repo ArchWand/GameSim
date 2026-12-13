@@ -6,6 +6,12 @@ use crate::game::PitChoice::*;
 use crate::game::PlayerTurn::*;
 use crate::player::Player;
 
+pub trait State<G: Game> {
+    // Valid moves
+    fn is_valid_move(&self, action: G::Action) -> bool;
+    fn valid_moves(&self) -> Vec<G::Action>;
+}
+
 pub trait Game {
     type State;
     type Action;
@@ -16,27 +22,8 @@ pub trait Game {
     // Make Moove 
     fn make_move(&mut self, action: Self::Action);
     
-    // Valid moves
-    fn is_valid_move(&self, player: &dyn Player<Self>, action: Self::Action) -> bool;
-    fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<Self::Action>;
-    fn valid_moves_at(&self, player: &dyn Player<Self>, state: Self::State) -> Vec<Self::Action>;
-
     fn run(&mut self);
 }
-
-
-
-pub trait Action {
-    // pub player: player
-    // pub move
-    // type Moves;
-}
-
-// pub struct MancalaAction;
-
-// impl Action for MancalaAction{
-//     type Moves = Vec<PitChoice>;
-// }
 
 #[derive(Clone, Copy)]
 pub enum PitChoice {
@@ -103,6 +90,28 @@ impl fmt::Display for MancalaState {
     }
 }
 
+impl State<Mancala> for MancalaState {
+    fn is_valid_move(&self, action: <Mancala as Game>::Action) -> bool {
+        let i = action as u8;
+        if self.playerturn == Player1 {
+            i < 6
+        } else {
+            i > 6
+        }
+    }
+
+    fn valid_moves(&self) -> Vec<<Mancala as Game>::Action> {
+		let pits = if self.playerturn == Player1 {
+			[Pit0, Pit1, Pit2, Pit3, Pit4, Pit5]
+		} else {
+			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
+		};
+
+		return pits.into_iter().filter(|&p| self.board[p as usize] != 0).collect();
+    }
+}
+
+#[derive(Clone, Copy)]
 pub struct Mancala {
     pub(crate) state: MancalaState
 }
@@ -226,30 +235,6 @@ impl Game for Mancala {
         }
 
     }
-
-    fn is_valid_move(&self, player: &dyn Player<Self>, action: Self::Action) -> bool {
-        let i = action as u8;
-        if player.id() == 0 {
-            i < 6
-        } else {
-            i > 6
-        }
-    }
-
-    fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<PitChoice> {
-        self.valid_moves_at(player, self.default_state())
-    }
-
-    fn valid_moves_at(&self, player: &dyn Player<Self>, state: Self::State) -> Vec<Self::Action> {
-		let pits = if player.id() == 0 {
-			[Pit0, Pit1, Pit2, Pit3, Pit4, Pit5]
-		} else {
-			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
-		};
-
-		return pits.into_iter().filter(|&p| state.board[p as usize] != 0).collect();
-    }
-
     
     fn run(&mut self){
         let mut state: MancalaState = self.default_state();
