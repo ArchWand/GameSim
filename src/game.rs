@@ -242,17 +242,19 @@ impl Game for Mancala {
 
     fn run(&mut self) -> (){
 
+        println!("{}", self.state);
         //Loop
         loop {
             //Take Player Whose Turn it is
-            //Ask for Their Move
-                //Match Player Type
-                    // Human: Prompt Terminal
-                    // AI: Run Expectimax
-            //Apply move to board
-
-            self.make_move( Pit1);
-            // self.make_move(&mut state, Pit3);
+            //Match Player Type
+            if(self.state.playerturn == Player1){
+                //Apply move to board
+                // self.make_move( Pit1);
+                self.make_move(self.players[0].choose_move(self).unwrap_or(Pit0));
+            } else {
+                self.make_move(self.players[1].choose_move(self).unwrap_or(Pit7));
+                // self.make_move( Pit1);
+            }
 
             println!("{}", self.state);
         }

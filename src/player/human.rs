@@ -6,6 +6,9 @@ use crate::player::Player;
 pub struct HumanPlayer;
 
 impl HumanPlayer {
+	   pub fn new(id: u8, name: &str) -> Self {
+        Self { }
+    }
 }
 
 impl Player<Mancala> for HumanPlayer {
@@ -16,7 +19,8 @@ impl Player<Mancala> for HumanPlayer {
 		}
 		loop {
 			input.clear();
-			println!("{}\nChoose a pit to move: ", game.default_state());
+			// println!("{}\nChoose a pit to move: ", game.state);
+			println!("\nChoose a pit to move: ");
 			match io::stdin().read_line(&mut input) {
 				Ok(0) | Err(_) => return None,
 				Ok(_) => {}

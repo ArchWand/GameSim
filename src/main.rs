@@ -14,6 +14,7 @@ use player::human::HumanPlayer;
 
 use crate::game::Game;
 use crate::game::PlayerTurn;
+use crate::player::random::RandomPlayer;
 use crate::ui::App;
 
 
@@ -21,7 +22,7 @@ fn main()  {
     println!("");
     println!("Start");
 
-    let ui_mode: bool = true;
+    let ui_mode: bool = false;
 
     let default_pocket_count=4;
     let dpc = default_pocket_count;
@@ -32,7 +33,9 @@ fn main()  {
             playerturn: PlayerTurn::Player1 
         }, [
             Box::new(HumanPlayer::new(0, "Player 1")),
-            Box::new(HumanPlayer::new(1, "Player 2")),
+            // Box::new(HumanPlayer::new(1, "Player 2")),
+            Box::new(RandomPlayer),
+
     ]);
 
     // let mut mancala: Mancala = 
