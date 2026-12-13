@@ -5,6 +5,12 @@ use crate::player::Player;
 
 pub struct HumanPlayer;
 
+impl HumanPlayer {
+    pub fn new(id: u8, name: &str) -> Self {
+        Self { id, name: name.to_string() }
+    }
+}
+
 impl Player<Mancala> for HumanPlayer {
 	fn choose_move(&self, game: &Mancala) -> Option<PitChoice> {
 		let mut input = String::new();
