@@ -2,7 +2,7 @@ use core::num;
 
 use eframe::egui::{self, Key::P, Pos2, accesskit::Color};
 
-use crate::game::{Game, Mancala, MancalaState, PitChoice::{self, Pit0, Pit1, Pit7}, PlayerTurn::Player1, State};
+use crate::game::{Game, Mancala, MancalaState, PitChoice::*, PlayerTurn::*, State};
 
 pub struct App {
     pub mancala: Mancala,
@@ -121,7 +121,7 @@ impl eframe::App for App {
             }
 
         } else {
-            self.mancala.make_move(self.mancala.players[1].choose_move(&self.mancala).unwrap_or(Pit7));
+            self.mancala.state.make_move(self.mancala.players[1].choose_move(&self.mancala.state).unwrap_or(Pit7));
             // self.make_move( Pit1);
         }
 

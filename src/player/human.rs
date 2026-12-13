@@ -1,6 +1,6 @@
 use std::io;
 
-use crate::game::{Game, Mancala, PitChoice, State};
+use crate::game::{Mancala, MancalaState, PitChoice, State};
 use crate::player::Player;
 
 pub struct HumanPlayer;
@@ -12,14 +12,13 @@ impl HumanPlayer {
 }
 
 impl Player<Mancala> for HumanPlayer {
-	fn choose_move(&self, game: &Mancala) -> Option<PitChoice> {
+	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
 		let mut input = String::new();
-		if game.state.valid_moves().is_empty() {
+		if state.valid_moves().is_empty() {
 			return None;
 		}
 		loop {
 			input.clear();
-			// println!("{}\nChoose a pit to move: ", game.state);
 			println!("\nChoose a pit to move: ");
 			match io::stdin().read_line(&mut input) {
 				Ok(0) | Err(_) => return None,
@@ -32,7 +31,7 @@ impl Player<Mancala> for HumanPlayer {
 			};
 
 			let action = match PitChoice::try_from(pit) {
-				Ok(action) if game.state.is_valid_move(action) => action,
+				Ok(action) if state.is_valid_move(action) => action,
 				_ => {
 					println!("{pit} is not a valid pit.");
 					continue;
