@@ -21,28 +21,9 @@ pub trait Game: Sized {
 
     // Make Moove 
     fn make_move(&mut self, action: Self::Action);
-    
-    // Valid moves
-    fn is_valid_move(&self, player: &dyn Player<Self>, action: Self::Action) -> bool;
-    fn valid_moves(&self, player: &dyn Player<Self>) -> Vec<Self::Action>;
-    fn valid_moves_at(&self, player: &dyn Player<Self>, state: Self::State) -> Vec<Self::Action>;
 
     fn run(&mut self);
 }
-
-
-
-pub trait Action {
-    // pub player: player
-    // pub move
-    // type Moves;
-}
-
-// pub struct MancalaAction;
-
-// impl Action for MancalaAction{
-//     type Moves = Vec<PitChoice>;
-// }
 
 #[derive(Clone, Copy)]
 pub enum PitChoice {
