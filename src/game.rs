@@ -59,6 +59,29 @@ pub enum PitChoice {
     // Home1,
 }
 
+impl TryFrom<usize> for PitChoice {
+    type Error = ();
+    
+    fn try_from(value: usize) -> Result<Self, Self::Error> {
+        match value {
+            0  => Pit0,
+            1  => Pit1,
+            2  => Pit2,
+            3  => Pit3,
+            4  => Pit4,
+            5  => Pit5,
+            6  => Pit6,
+            7  => Pit7,
+            8  => Pit8,
+            9  => Pit9,
+            10 => Pit10,
+            11 => Pit11,
+            12 => Pit12,
+            _ => Err(()),
+        }
+    }
+}
+
 #[derive(PartialEq)]
 pub enum PlayerTurn {
     Player1,
