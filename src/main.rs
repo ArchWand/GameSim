@@ -4,7 +4,7 @@ mod player;
 #[cfg(test)]
 mod tests;
 
-mod lib;
+mod util;
 mod ui;
 
 use game::{Game, mancala::{Mancala, MancalaState, PlayerTurn}};
@@ -13,7 +13,7 @@ use player::minimax::MinimaxPlayer;
 use player::random::RandomPlayer;
 use ui::App;
 
-use crate::lib::minimax::{StoreDiffAndWin, StoreDifference, SumSideAndStore};
+use crate::util::minimax::{StoreDiffAndWin, StoreDifference, SumSideAndStore};
 
 
 

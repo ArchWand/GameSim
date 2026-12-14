@@ -2,7 +2,7 @@ use core::clone::Clone;
 use core::marker::PhantomData;
 use core::option::Option::None;
 
-use crate::lib::minimax::{Heuristic, minimax2};
+use crate::util::minimax::{Heuristic, minimax2};
 use crate::game::{State, mancala::{Mancala, MancalaState, PitChoice}};
 use crate::player::Player;
 

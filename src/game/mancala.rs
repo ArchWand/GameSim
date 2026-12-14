@@ -62,12 +62,12 @@ pub struct MancalaState {
 
 impl fmt::Display for MancalaState {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "  ");
+        write!(f, "  ")?;
         for pit_index in (7..13).rev(){
-             write!(f, " {:?} ", &self.board[pit_index]);
+             write!(f, " {:?} ", &self.board[pit_index])?;
         }
-        writeln!(f, "");
-        writeln!(f, "{:?}                    {:?}  ", &self.board[13], &self.board[6]);
+        writeln!(f, "")?;
+        writeln!(f, "{:?}                    {:?}  ", &self.board[13], &self.board[6])?;
         writeln!(f, "  {:?}  ", &self.board[0..6])
     }
 }
