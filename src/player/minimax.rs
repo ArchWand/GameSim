@@ -49,5 +49,16 @@ pub(crate) fn minimax(state: &MancalaState, max_player: PlayerTurn, depth: u8) -
 }
 
 fn eval_heuristic(state: &MancalaState, max_player: PlayerTurn) -> i32 {
+	if state.valid_moves().len() == 0 {
+		return if max_player == Player1 && state.board[7] > state.board[13] ||
+			max_player == Player2 && state.board[13] > state.board[7] {
+				i32::MAX
+		} else if max_player == Player1 && state.board[7] < state.board[13] ||
+			max_player == Player2 && state.board[13] < state.board[7] {
+				i32::MIN
+		} else {
+			0
+		}
+	}
 	(state.board[7] as i32 - state.board[13] as i32) * (if max_player == Player1 { 1 } else { -1 })
 }
