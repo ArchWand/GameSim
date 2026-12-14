@@ -238,7 +238,7 @@ impl eframe::App for App {
 
         // !!!TODO Only recalculate on Move
         // !!!TODO Not Need Mouse Drag.
-        let pocket_diff = crate::player::minimax::minimax(&self.mancala.state, Player1, 5);
+        let pocket_diff = crate::lib::minimax::minimax(&self.mancala.state, Player1, 5);
         
 
         // let pocket_diff;

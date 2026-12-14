@@ -4,12 +4,12 @@ mod player;
 #[cfg(test)]
 mod tests;
 
+mod lib;
 mod ui;
 
 use game::{Game, mancala::{Mancala, MancalaState, PlayerTurn}};
 use player::human::HumanPlayer;
 use player::minimax::MinimaxPlayer;
-use player::minimax2::MinimaxPlayer2;
 use player::random::RandomPlayer;
 use ui::App;
 
