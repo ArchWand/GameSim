@@ -8,9 +8,7 @@ mod util;
 mod ui;
 
 use game::{Game, mancala::{Mancala, MancalaState, PlayerTurn}};
-use player::human::HumanPlayer;
-use player::minimax::MinimaxPlayer;
-use player::random::RandomPlayer;
+use player::mancala::*;
 use ui::App;
 
 use crate::util::minimax::{StoreDiffAndWin, StoreDifference, SumSideAndStore};

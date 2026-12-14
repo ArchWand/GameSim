@@ -1,6 +1,4 @@
-pub mod human;
-pub mod minimax;
-pub mod random;
+pub mod mancala;
 
 use crate::game::{Game, State};
 
