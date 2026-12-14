@@ -2,28 +2,10 @@ use std::println;
 use std::fmt;
 use std::writeln;
 
-use crate::game::PitChoice::*;
-use crate::game::PlayerTurn::*;
+use crate::game::{Game, State};
+use crate::game::mancala::{PitChoice::*, PlayerTurn::*};
 use crate::player::Player;
 
-pub trait State {
-    type Action;
-    fn make_move(&mut self, action: Self::Action);
-
-    // Valid moves
-    fn is_valid_move(&self, action: Self::Action) -> bool;
-    fn valid_moves(&self) -> Vec<Self::Action>;
-}
-
-pub trait Game: Sized {
-    type State: State;
-    type Action;
-
-    fn run(&mut self);
-
-    fn schedule_make_move(&mut self, action: Self::Action);
-    fn execute_make_move(&mut self);
-}
 
 #[derive(Clone, Copy)]
 pub enum PitChoice {

@@ -1,4 +1,4 @@
-use crate::game::{PitChoice::*, PlayerTurn, State};
+use crate::game::{State, mancala::{PitChoice::*, PlayerTurn}};
 
 use super::*;
 

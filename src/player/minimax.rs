@@ -1,7 +1,7 @@
 use core::clone::Clone;
 use core::option::Option::None;
 
-use crate::game::{Mancala, MancalaState, PitChoice, PlayerTurn, PlayerTurn::*, State};
+use crate::game::{State, mancala::{Mancala, MancalaState, PitChoice, PlayerTurn, PlayerTurn::*}};
 use crate::player::Player;
 
 pub struct MinimaxPlayer;

@@ -2,7 +2,7 @@ use core::num;
 
 use eframe::egui::{self, Key::P, Pos2, accesskit::Color};
 
-use crate::game::{Game, Mancala, PitChoice, PitChoice::*, PlayerTurn::*, State};
+use crate::game::{Game, State, mancala::{Mancala, PitChoice, PitChoice::*, PlayerTurn::*}};
 
 pub struct App {
     pub mancala: Mancala,

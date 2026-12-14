@@ -6,7 +6,7 @@ mod tests;
 
 mod ui;
 
-use game::{Game, Mancala, MancalaState, PlayerTurn};
+use game::{Game, mancala::{Mancala, MancalaState, PlayerTurn}};
 use player::human::HumanPlayer;
 use player::minimax::MinimaxPlayer;
 use player::minimax2::MinimaxPlayer2;

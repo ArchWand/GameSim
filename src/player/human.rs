@@ -1,6 +1,6 @@
 use std::io;
 
-use crate::game::{Mancala, MancalaState, PitChoice, State};
+use crate::game::{State, mancala::{Mancala, MancalaState, PitChoice}};
 use crate::player::Player;
 
 pub struct HumanPlayer;
