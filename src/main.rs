@@ -13,6 +13,8 @@ use player::minimax::MinimaxPlayer;
 use player::random::RandomPlayer;
 use ui::App;
 
+use crate::lib::minimax::{StoreDiffAndWin, StoreDifference, SumSideAndStore};
+
 
 
 fn main()  {
@@ -32,8 +34,8 @@ fn main()  {
             Box::new(HumanPlayer::new(0, "Player 1")),
             // Box::new(HumanPlayer::new(1, "Player 2")),
             // Box::new(RandomPlayer),
-            Box::new(MinimaxPlayer),
-            // Box::new(MinimaxPlayer2),
+            Box::new(MinimaxPlayer::<StoreDiffAndWin>::new()),
+            // Box::new(MinimaxPlayer::<SumSideAndStore>::new()),
 
     ]);
 

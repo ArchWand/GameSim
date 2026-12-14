@@ -2,7 +2,7 @@ use core::num;
 
 use eframe::egui::{self, Key::P, Pos2, accesskit::Color};
 
-use crate::game::{Game, State, mancala::{Mancala, PitChoice, PitChoice::*, PlayerTurn::*}};
+use crate::{game::{Game, State, mancala::{Mancala, PitChoice::{self, *}, PlayerTurn::*}}, lib::minimax::{StoreDifference, minimax2}};
 
 pub struct App {
     pub mancala: Mancala,
@@ -238,7 +238,7 @@ impl eframe::App for App {
 
         // !!!TODO Only recalculate on Move
         // !!!TODO Not Need Mouse Drag.
-        let pocket_diff = crate::lib::minimax::minimax(&self.mancala.state, Player1, 5);
+        let pocket_diff = minimax2::<StoreDifference>(&self.mancala.state, Player1, 5);
         
 
         // let pocket_diff;
