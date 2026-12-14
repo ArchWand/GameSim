@@ -1,4 +1,5 @@
-use crate::game::{State, mancala::{PitChoice::*, PlayerTurn}};
+use crate::types::game::State;
+use crate::mancala::game::{PitChoice::*, PlayerTurn};
 
 use super::*;
 

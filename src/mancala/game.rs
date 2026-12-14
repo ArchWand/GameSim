@@ -2,9 +2,9 @@ use std::println;
 use std::fmt;
 use std::writeln;
 
-use crate::game::{Game, State};
-use crate::game::mancala::{PitChoice::*, PlayerTurn::*};
-use crate::player::Player;
+use crate::types::game::{Game, State};
+use crate::mancala::game::{PitChoice::*, PlayerTurn::*};
+use crate::types::player::Player;
 
 
 #[derive(Clone, Copy)]

@@ -1,5 +1,3 @@
-pub mod mancala;
-
 pub trait State {
     type Action;
     fn make_move(&mut self, action: Self::Action);

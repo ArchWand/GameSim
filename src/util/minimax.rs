@@ -1,6 +1,7 @@
 use core::iter::{IntoIterator, Iterator};
 
-use crate::game::{State, mancala::{MancalaState, PlayerTurn, PlayerTurn::*}};
+use crate::types::game::State;
+use crate::mancala::game::{MancalaState, PlayerTurn, PlayerTurn::*};
 
 pub trait Heuristic<S: State> {
     fn eval_heuristic(state: &S, me: PlayerTurn) -> i32;

@@ -5,8 +5,9 @@ use core::clone::Clone;
 use core::marker::PhantomData;
 use core::option::Option::None;
 
-use crate::game::{State, mancala::{Mancala, MancalaState, PitChoice}};
-use crate::player::Player;
+use crate::types::game::State;
+use crate::mancala::game::{Mancala, MancalaState, PitChoice};
+use crate::types::player::Player;
 use crate::util::minimax::{Heuristic, minimax2};
 
 pub struct HumanPlayer;

@@ -1,6 +1,4 @@
-pub mod mancala;
-
-use crate::game::{Game, State};
+use crate::types::game::{Game, State};
 
 pub trait Player<G: Game> {
 	fn choose_move(&self, state: &G::State) -> Option<<G::State as State>::Action>;

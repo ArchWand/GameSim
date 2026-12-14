@@ -1,5 +1,5 @@
-mod game;
-mod player;
+mod types;
+mod mancala;
 
 #[cfg(test)]
 mod tests;
@@ -7,8 +7,9 @@ mod tests;
 mod util;
 mod ui;
 
-use game::{Game, mancala::{Mancala, MancalaState, PlayerTurn}};
-use player::mancala::*;
+use types::game::Game;
+use mancala::game::{Mancala, MancalaState, PlayerTurn};
+use mancala::player::*;
 use ui::App;
 
 use crate::util::minimax::{StoreDiffAndWin, StoreDifference, SumSideAndStore};

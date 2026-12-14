@@ -1,6 +1,8 @@
 use eframe::egui::{self, Pos2};
 
-use crate::{game::{Game, State, mancala::{Mancala, PitChoice::{self, *}, PlayerTurn::*}}, util::minimax::{StoreDiffAndWin, minimax2}};
+use crate::types::game::{Game, State};
+use crate::mancala::game::{Mancala, PitChoice::{self, *}, PlayerTurn::*};
+use crate::util::minimax::{StoreDiffAndWin, minimax2};
 
 pub struct App {
     pub mancala: Mancala,
