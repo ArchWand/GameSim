@@ -30,11 +30,11 @@ fn main()  {
             board: [dpc,dpc,dpc,dpc,dpc,dpc,0,dpc,dpc,dpc,dpc,dpc,dpc,0], 
             playerturn: PlayerTurn::Player1 
         }, [
-            Box::new(HumanPlayer::new(0, "Player 1")),
+            // Box::new(HumanPlayer::new(0, "Player 1")),
             // Box::new(HumanPlayer::new(1, "Player 2")),
             // Box::new(RandomPlayer),
+            Box::new(MinimaxPlayer::<SumSideAndStore>::new()),
             Box::new(MinimaxPlayer::<StoreDiffAndWin>::new()),
-            // Box::new(MinimaxPlayer::<SumSideAndStore>::new()),
 
     ]);
 

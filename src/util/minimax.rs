@@ -11,24 +11,43 @@ pub trait Heuristic<S: State> {
 pub fn minimax2<H>(state: &MancalaState, me: PlayerTurn, depth: u8) -> i32 where
 	H: Heuristic<MancalaState>,
 {
+    minimax2helper::<H>(state, me, depth, -i32::MAX, i32::MAX)
+}
+
+pub fn minimax2helper<H>(state: &MancalaState, me: PlayerTurn, depth: u8, mut alpha: i32, mut beta: i32) -> i32 where
+	H: Heuristic<MancalaState>,
+{
 	if depth == 0 {
-		return H::eval_heuristic(&state, me);
+		return H::eval_heuristic(state, me);
 	}
 
-	let scores = state.valid_moves().into_iter().map(|action| {
+    let moves = state.valid_moves();
+    if moves.is_empty() {
+		return H::eval_heuristic(state, me);
+    }
+
+    let maximizing = state.playerturn == me;
+    let mut best = if maximizing { i32::MIN } else { i32::MAX };
+
+    for action in moves {
 		let mut next = state.clone();
 		next.make_move(action);
-		minimax2::<H>(&next, me, depth - 1)
-	});
+		let score = minimax2helper::<H>(&next, me, depth - 1, alpha, beta);
 
+        if maximizing {
+            best = best.max(score);
+            alpha = alpha.max(best);
+        } else {
+            best = best.min(score);
+            beta = beta.min(best);
+        }
 
-    let best = if state.playerturn == me {
-        scores.max()
-    } else {
-        scores.min()
-    };
+        if alpha >= beta {
+            break;
+        }
+    }
 
-    best.unwrap_or_else(|| H::eval_heuristic(&state, me))
+    best
 }
 
 pub struct StoreDifference;
@@ -48,7 +67,7 @@ impl Heuristic<MancalaState> for StoreDiffAndWin {
                     i32::MAX
             } else if me == Player1 && state.board[6] < state.board[13] ||
                 me == Player2 && state.board[13] < state.board[6] {
-                    -i32::MAX
+                    i32::MIN
             } else {
                 0
             }
@@ -67,7 +86,7 @@ impl Heuristic<MancalaState> for SumSideAndStore {
                     i32::MAX
             } else if me == Player1 && state.board[6] < state.board[13] ||
                 me == Player2 && state.board[13] < state.board[6] {
-                    -i32::MAX
+                    i32::MIN
             } else {
                 0
             }
