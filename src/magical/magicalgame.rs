@@ -1,13 +1,34 @@
 use std::fmt;
+use crate::magical;
+use crate::magical::magicalgame::Athlete::Legs;
+use crate::magical::magicalgame::Athlete::NoPower;
+use crate::magical::magicalgame::Phase::RolledDice;
+use crate::magical::magicalgame::Phase::StartTurn;
 use crate::mancala::game::PlayerTurn::{self, Player1, Player2};
 use crate::magical::magicalgame::MagicalAction::*;
 use crate::types::game::{Game, State};
 use crate::types::player::Player;
 
 #[derive(Clone, Copy)]
+pub enum Phase {
+    StartTurn,
+    RolledDice
+}
+
+#[derive(Clone, Copy)]
+pub enum Athlete {
+    Legs,
+    // Magician,
+    NoPower
+}
+
+#[derive(Clone, Copy)]
 pub struct MagicalState {
-    pub playerPositions: [u8; 2],
-    pub playerturn: PlayerTurn
+    pub player_positions: [u8; 2],
+    pub player_characters: [Athlete; 2],
+    pub player_turn: PlayerTurn,
+    pub turn_phase: Phase,
+    pub rolled_num: Option<u8>
 }
 
 impl TryFrom<usize> for MagicalAction {
@@ -15,32 +36,47 @@ impl TryFrom<usize> for MagicalAction {
     
     fn try_from(value: usize) -> Result<Self, Self::Error> {
         match value {
-            0  => Ok(Roll(0)),
-            1  => Ok(Roll(1)),
-            2  => Ok(Roll(2)),
-            3  => Ok(Roll(3)),
-            4  => Ok(Roll(4)),
-            5  => Ok(Roll(5)),
-            6  => Ok(Roll(6)),
+            0  => Ok(Move(0)),
+            1  => Ok(Move(1)),
+            2  => Ok(Move(2)),
+            3  => Ok(Move(3)),
+            4  => Ok(Move(4)),
+            5  => Ok(Move(5)),
+            6  => Ok(Move(6)),
             _ => Err(()),
         }
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub enum MagicalAction {
-    Roll(u8)
+    Roll,
+    UseAbility(bool),
+    Move(u8),
+    MoveRolled
 }
 
 impl MagicalState {
     fn marker(&self, spot: u8) -> char {
-        let [a, b] = self.playerPositions;
+        let [a, b] = self.player_positions;
         match (a == spot, b == spot) {
             (true, true) => 'X', // both on this space
             (true, false) => 'A',
             (false, true) => 'B',
             (false, false) => '-',
         }
+    }
+
+    fn update_turn(&mut self) {
+                match self.player_turn {
+            Player1 => {
+                self.player_turn = Player2;
+            },
+            Player2 => {
+                self.player_turn = Player1;
+            }
+        }
+        self.turn_phase = StartTurn;
     }
 }
 
@@ -49,8 +85,22 @@ impl State for MagicalState {
 
     fn make_move(&mut self, action: MagicalAction){
         match action {
-            Roll(spaces) => {
-                self.playerPositions[self.playerturn as usize] += spaces;
+            Roll => {
+                let roll: u8 = rand::random_range(1..=6);
+                println!("You rolled {roll}.");
+                self.rolled_num = Some(roll);
+                self.turn_phase = RolledDice;
+                // self.make_move(Move(roll));
+            },
+            MoveRolled => {
+                if let Some(spaces) = self.rolled_num {
+                    self.player_positions[self.player_turn as usize] += spaces;
+                }
+                self.update_turn();
+            }
+            Move(spaces) => {
+                self.player_positions[self.player_turn as usize] += spaces;
+                self.update_turn();
             },
             _ => {
 
@@ -58,19 +108,7 @@ impl State for MagicalState {
         }
 
 
-        //Turn update
-        if false {
-            //Dont Turn Update
-        }else{
-            match self.playerturn {
-                Player1 => {
-                    self.playerturn = Player2;
-                },
-                Player2 => {
-                    self.playerturn = Player1;
-                }
-            }
-        }
+        
     }
 
     fn is_valid_move(&self, action: <MagicalState as State>::Action) -> bool {
@@ -78,7 +116,30 @@ impl State for MagicalState {
     }
 
     fn valid_moves(&self) -> Vec<<MagicalState as State>::Action> {
-        vec![Roll(1), Roll(2), Roll(3), Roll(4), Roll(5), Roll(6)]
+        // match self.playerturn
+        match self.player_characters[self.player_turn as usize] {
+            Legs => {
+                match self.turn_phase {
+                    StartTurn => {
+                        vec![Roll, Move(5)]
+                    },
+                    RolledDice => {
+                        vec![MoveRolled]
+                    }
+                }
+            },
+            _ => {
+                match self.turn_phase {
+                    StartTurn => {
+                        vec![Roll]
+                    },
+                    RolledDice => {
+                        vec![MoveRolled]
+                    }
+
+                }
+            },
+        }
     }
     
 }
@@ -108,11 +169,11 @@ impl Game for MagicalAthletes {
         loop {
             //Take Player Whose Turn it is
             //Match Player Type
-            if self.state.playerturn == Player1 {
+            if self.state.player_turn == Player1 {
                 //Apply move to board
-                self.state.make_move(self.players[0].choose_move(&self.state).unwrap_or(Roll(1)));
+                self.state.make_move(self.players[0].choose_move(&self.state).unwrap_or(Move(1)));
             } else {
-                self.state.make_move(self.players[1].choose_move(&self.state).unwrap_or(Roll(1)));
+                self.state.make_move(self.players[1].choose_move(&self.state).unwrap_or(Move(1)));
             }
 
             println!("{}", self.state);
@@ -155,7 +216,7 @@ impl fmt::Display for MagicalState {
             write!(f, " {} |", self.marker(spot_index))?;
         }
         writeln!(f, "")?;
-        write!(f, " Board {:?}", self.playerPositions)
+        write!(f, " Board {:?}\n", self.player_positions)
 
     }
 }
