@@ -3,6 +3,7 @@ mod mancala;
 
 #[cfg(test)]
 mod tests;
+mod magical;
 
 mod util;
 mod ui;
@@ -14,13 +15,13 @@ use ui::App;
 
 use crate::util::minimax::{StoreDiffAndWin, StoreDifference, SumSideAndStore};
 
-
+use magical::magicalgame::{MagicalAthletes,MagicalState};
 
 fn main()  {
     println!("");
     println!("Start");
 
-    let ui_mode: bool = true;
+    let ui_mode: bool = false;
 
     let default_pocket_count=4;
     let dpc = default_pocket_count;
@@ -35,8 +36,19 @@ fn main()  {
             // Box::new(RandomPlayer),
             Box::new(MinimaxPlayer::<StoreDiffAndWin>::new()),
             // Box::new(MinimaxPlayer::<SumSideAndStore>::new()),
-
     ]);
+
+    let mut athletes: MagicalAthletes = MagicalAthletes::new(
+        MagicalState {
+            playerPositions: [0,0],
+            playerturn: PlayerTurn::Player1
+        }, [
+            Box::new(magical::player::HumanPlayer::new(0, "Player 1")),
+            Box::new(magical::player::HumanPlayer::new(1, "Player 2")),
+        ]
+    );
+
+    // let game: Box<dyn Game>; //Cant because of clone. Needs Dyn Clone
 
     // let mut mancala: Mancala = 
     // Mancala {
@@ -61,7 +73,10 @@ fn main()  {
         }
        
     }else{
-        mancala.run();
+
+        // mancala.run();
+
+        athletes.run();
     }
     
 }
