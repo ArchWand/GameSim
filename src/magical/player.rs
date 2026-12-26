@@ -43,7 +43,7 @@ impl Player<MagicalAthletes> for HumanPlayer {
 				continue;
 			};
 
-            if (chosen_move_index > valid_moves.len()){
+            if (chosen_move_index == 0 || chosen_move_index > valid_moves.len()){
                 println!("Please enter a valid number.");
 				continue;
             }

@@ -13,7 +13,7 @@ use mancala::game::{Mancala, MancalaState, PlayerTurn};
 use mancala::player::*;
 use ui::App;
 
-use crate::magical::magicalgame::Athlete::{Legs, NoPower};
+use crate::magical::magicalgame::Athlete::{Alchemist, Gunk, Legs, NoPower};
 use crate::magical::magicalgame::Phase::StartTurn;
 use crate::util::minimax::{StoreDiffAndWin, StoreDifference, SumSideAndStore};
 
@@ -43,7 +43,7 @@ fn main()  {
     let mut athletes: MagicalAthletes = MagicalAthletes::new(
         MagicalState {
             player_positions: [0,0],
-            player_characters: [NoPower, Legs],
+            player_characters: [Legs, Gunk],
             player_turn: PlayerTurn::Player1,
             turn_phase: StartTurn,
             rolled_num: None

@@ -1,5 +1,7 @@
 use std::fmt;
 use crate::magical;
+use crate::magical::magicalgame::Athlete::Alchemist;
+use crate::magical::magicalgame::Athlete::Gunk;
 use crate::magical::magicalgame::Athlete::Legs;
 use crate::magical::magicalgame::Athlete::NoPower;
 use crate::magical::magicalgame::Phase::RolledDice;
@@ -15,11 +17,12 @@ pub enum Phase {
     RolledDice
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum Athlete {
+    NoPower,
     Legs,
-    // Magician,
-    NoPower
+    Alchemist,
+    Gunk
 }
 
 #[derive(Clone, Copy)]
@@ -53,7 +56,8 @@ pub enum MagicalAction {
     Roll,
     UseAbility(bool),
     Move(u8),
-    MoveRolled
+    MoveRolled,
+    StandUp,
 }
 
 impl MagicalState {
@@ -78,6 +82,18 @@ impl MagicalState {
         }
         self.turn_phase = StartTurn;
     }
+
+    fn main_move(&mut self, spaces: u8){
+        self.player_positions[self.player_turn as usize] += (spaces - self.gunk_minus());
+    }
+
+    fn gunk_minus(&self) -> u8 {
+        if((self.player_characters[self.player_turn as usize] != Gunk) && (self.player_characters[0] == Gunk || self.player_characters[1] == Gunk)){
+            1
+        }else{
+            0
+        }
+    }
 }
 
 impl State for MagicalState {
@@ -90,16 +106,15 @@ impl State for MagicalState {
                 println!("You rolled {roll}.");
                 self.rolled_num = Some(roll);
                 self.turn_phase = RolledDice;
-                // self.make_move(Move(roll));
             },
             MoveRolled => {
                 if let Some(spaces) = self.rolled_num {
-                    self.player_positions[self.player_turn as usize] += spaces;
+                    self.main_move(spaces);
                 }
                 self.update_turn();
             }
             Move(spaces) => {
-                self.player_positions[self.player_turn as usize] += spaces;
+                self.main_move(spaces);
                 self.update_turn();
             },
             _ => {
@@ -128,6 +143,20 @@ impl State for MagicalState {
                     }
                 }
             },
+            Alchemist => {
+                match self.turn_phase {
+                    StartTurn => {
+                        vec![Roll,]
+                    },
+                    RolledDice => {
+                        if let Some(rn) = self.rolled_num && rn <= 2 {
+                            vec![MoveRolled, Move(4)]
+                        }else{
+                            vec![MoveRolled]
+                        }
+                    }
+                }
+            }
             _ => {
                 match self.turn_phase {
                     StartTurn => {
