@@ -1,9 +1,12 @@
 use std::fmt;
+use eframe::wgpu::wgc::command::QueryError::Use;
+
 use crate::magical;
 use crate::magical::magicalgame::Athlete::Alchemist;
 use crate::magical::magicalgame::Athlete::Gunk;
 use crate::magical::magicalgame::Athlete::Legs;
 use crate::magical::magicalgame::Athlete::NoPower;
+use crate::magical::magicalgame::Athlete::RocketScientist;
 use crate::magical::magicalgame::Phase::RolledDice;
 use crate::magical::magicalgame::Phase::StartTurn;
 use crate::mancala::game::PlayerTurn::{self, Player1, Player2};
@@ -22,13 +25,20 @@ pub enum Athlete {
     NoPower,
     Legs,
     Alchemist,
-    Gunk
+    Gunk,
+    RocketScientist
 }
 
 #[derive(Clone, Copy)]
-pub struct MagicalState {
-    pub player_positions: [u8; 2],
-    pub player_characters: [Athlete; 2],
+pub struct PlayerData {
+    pub pos: u8,
+    pub character: Athlete,
+    pub is_tripped: bool
+}
+
+#[derive(Clone, Copy)]
+pub struct MagicalState {  
+    pub player_data: [PlayerData; 2],
     pub player_turn: PlayerTurn,
     pub turn_phase: Phase,
     pub rolled_num: Option<u8>
@@ -54,7 +64,7 @@ impl TryFrom<usize> for MagicalAction {
 #[derive(Clone, Copy, Debug)]
 pub enum MagicalAction {
     Roll,
-    UseAbility(bool),
+    UseAbility,
     Move(u8),
     MoveRolled,
     StandUp,
@@ -62,7 +72,8 @@ pub enum MagicalAction {
 
 impl MagicalState {
     fn marker(&self, spot: u8) -> char {
-        let [a, b] = self.player_positions;
+        let a = self.player_data[0].pos;
+        let b = self.player_data[1].pos;
         match (a == spot, b == spot) {
             (true, true) => 'X', // both on this space
             (true, false) => 'A',
@@ -84,11 +95,11 @@ impl MagicalState {
     }
 
     fn main_move(&mut self, spaces: u8){
-        self.player_positions[self.player_turn as usize] += (spaces - self.gunk_minus());
+        self.player_data[self.player_turn as usize].pos += (spaces - self.gunk_minus());
     }
 
     fn gunk_minus(&self) -> u8 {
-        if((self.player_characters[self.player_turn as usize] != Gunk) && (self.player_characters[0] == Gunk || self.player_characters[1] == Gunk)){
+        if((self.player_data[self.player_turn as usize].character != Gunk) && (self.player_data[0].character == Gunk || self.player_data[1].character == Gunk)){
             1
         }else{
             0
@@ -117,6 +128,23 @@ impl State for MagicalState {
                 self.main_move(spaces);
                 self.update_turn();
             },
+            StandUp => {
+                self.player_data[self.player_turn as usize].is_tripped = false;
+                self.update_turn();
+            },
+            UseAbility => {
+                match self.player_data[self.player_turn as usize].character {
+                    RocketScientist => {
+                        if let Some(rn) = self.rolled_num {
+                            self.player_data[self.player_turn as usize].is_tripped = true;
+                            self.make_move(Move(rn * 2));
+                        }
+                    },
+                    _ => {
+
+                    }
+                }
+            }
             _ => {
 
             }
@@ -132,11 +160,16 @@ impl State for MagicalState {
 
     fn valid_moves(&self) -> Vec<<MagicalState as State>::Action> {
         // match self.playerturn
-        match self.player_characters[self.player_turn as usize] {
+        let player=self.player_data[self.player_turn as usize];
+        match player.character {
             Legs => {
                 match self.turn_phase {
                     StartTurn => {
-                        vec![Roll, Move(5)]
+                        if(player.is_tripped){
+                            vec![StandUp]
+                        }else{
+                            vec![Roll, Move(5)]
+                        }
                     },
                     RolledDice => {
                         vec![MoveRolled]
@@ -146,7 +179,11 @@ impl State for MagicalState {
             Alchemist => {
                 match self.turn_phase {
                     StartTurn => {
-                        vec![Roll,]
+                        if(player.is_tripped){
+                            vec![StandUp]
+                        }else{
+                            vec![Roll]
+                        }
                     },
                     RolledDice => {
                         if let Some(rn) = self.rolled_num && rn <= 2 {
@@ -156,16 +193,33 @@ impl State for MagicalState {
                         }
                     }
                 }
+            },
+            RocketScientist => {
+                match self.turn_phase {
+                    StartTurn => {
+                        if(player.is_tripped){
+                            vec![StandUp]
+                        }else{
+                            vec![Roll]
+                        }
+                    },
+                    RolledDice => {
+                        vec![MoveRolled, UseAbility]
+                    }
+                }
             }
             _ => {
                 match self.turn_phase {
                     StartTurn => {
-                        vec![Roll]
+                        if(player.is_tripped){
+                            vec![StandUp]
+                        }else{
+                            vec![Roll]
+                        }
                     },
                     RolledDice => {
                         vec![MoveRolled]
                     }
-
                 }
             },
         }
@@ -245,7 +299,7 @@ impl fmt::Display for MagicalState {
             write!(f, " {} |", self.marker(spot_index))?;
         }
         writeln!(f, "")?;
-        write!(f, " Board {:?}\n", self.player_positions)
+        write!(f, " Board [{:?},{:?}]\n", self.player_data[0].pos,self.player_data[1].pos)
 
     }
 }
