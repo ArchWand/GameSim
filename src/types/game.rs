@@ -1,3 +1,7 @@
+// use crate::mancala::game::PlayerTurn;
+
+// enum NodeKind { Max, Min, Chance, Terminal }
+
 pub trait State {
     type Action;
     fn make_move(&mut self, action: Self::Action);
@@ -5,6 +9,8 @@ pub trait State {
     // Valid moves
     fn is_valid_move(&self, action: Self::Action) -> bool;
     fn valid_moves(&self) -> Vec<Self::Action>;
+
+    // fn kind(&self, max_player: PlayerTurn) -> NodeKind;
 }
 
 pub trait Game: Sized {

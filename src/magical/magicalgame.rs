@@ -1,5 +1,5 @@
 use std::fmt;
-use crate::mancala::game::PlayerTurn;
+use crate::mancala::game::PlayerTurn::{self, Player1, Player2};
 use crate::magical::magicalgame::MagicalAction::*;
 use crate::types::game::{Game, State};
 use crate::types::player::Player;
@@ -10,11 +10,39 @@ pub struct MagicalState {
     pub playerturn: PlayerTurn
 }
 
+impl TryFrom<usize> for MagicalAction {
+    type Error = ();
+    
+    fn try_from(value: usize) -> Result<Self, Self::Error> {
+        match value {
+            0  => Ok(Roll(0)),
+            1  => Ok(Roll(1)),
+            2  => Ok(Roll(2)),
+            3  => Ok(Roll(3)),
+            4  => Ok(Roll(4)),
+            5  => Ok(Roll(5)),
+            6  => Ok(Roll(6)),
+            _ => Err(()),
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub enum MagicalAction {
     Roll(u8)
 }
 
+impl MagicalState {
+    fn marker(&self, spot: u8) -> char {
+        let [a, b] = self.playerPositions;
+        match (a == spot, b == spot) {
+            (true, true) => 'X', // both on this space
+            (true, false) => 'A',
+            (false, true) => 'B',
+            (false, false) => '-',
+        }
+    }
+}
 
 impl State for MagicalState {
     type Action = MagicalAction;
@@ -26,6 +54,21 @@ impl State for MagicalState {
             },
             _ => {
 
+            }
+        }
+
+
+        //Turn update
+        if false {
+            //Dont Turn Update
+        }else{
+            match self.playerturn {
+                Player1 => {
+                    self.playerturn = Player2;
+                },
+                Player2 => {
+                    self.playerturn = Player1;
+                }
             }
         }
     }
@@ -61,19 +104,19 @@ impl Game for MagicalAthletes {
     fn run(&mut self) -> (){
 
         println!("{}", self.state);
-        // //Loop
-        // loop {
-        //     //Take Player Whose Turn it is
-        //     //Match Player Type
-        //     if self.state.playerturn == Player1 {
-        //         //Apply move to board
-        //         self.state.make_move(self.players[0].choose_move(&self.state).unwrap_or(Pit0));
-        //     } else {
-        //         self.state.make_move(self.players[1].choose_move(&self.state).unwrap_or(Pit7));
-        //     }
+        //Loop
+        loop {
+            //Take Player Whose Turn it is
+            //Match Player Type
+            if self.state.playerturn == Player1 {
+                //Apply move to board
+                self.state.make_move(self.players[0].choose_move(&self.state).unwrap_or(Roll(1)));
+            } else {
+                self.state.make_move(self.players[1].choose_move(&self.state).unwrap_or(Roll(1)));
+            }
 
-        //     println!("{}", self.state);
-        // }
+            println!("{}", self.state);
+        }
     }
 
     fn schedule_make_move(&mut self, action: Self::Action) {
@@ -98,38 +141,18 @@ impl fmt::Display for MagicalState {
         // writeln!(f, "")?;
         // writeln!(f, "{:?}                    {:?}  ", &self.board[13], &self.board[6])?;
         // writeln!(f, "  {:?}  ", &self.board[0..6])
-        
-        let mut playername: char;
 
-        playername = match (self.playerPositions[0] == 0, self.playerPositions[1] == 0) {(true, true) => 'X', (true, false) => 'A',(false, true) => 'B',(false, false) => '-',};
-
-        write!(f, "| START  {}  |", playername)?;
+        write!(f, "| START  {}  |", self.marker(0))?;
         for spot_index in (1..13){
-            playername = '-';
-            if(self.playerPositions[0] == spot_index){
-                playername = 'A';
-            }
-            if(self.playerPositions[1] == spot_index){
-                playername = 'B';
-            }
-            write!(f, " {} |", playername)?;
+            write!(f, " {} |", self.marker(spot_index))?;
         }
         writeln!(f, "")?;
-        playername = match (self.playerPositions[0] == 13, self.playerPositions[1] == 13) {(true, true) => 'X', (true, false) => 'A',(false, true) => 'B',(false, false) => '-',};
-        writeln!(f, "                                                        | {} |", playername)?;
+        writeln!(f, "                                                        | {} |", self.marker(13))?;
         let end = 'E';
-        playername = match (self.playerPositions[0] == 14, self.playerPositions[1] == 14) {(true, true) => 'X', (true, false) => 'A',(false, true) => 'B',(false, false) => '-',};
-        writeln!(f, "| {} |                                                   | {} |", end, playername)?;
+        writeln!(f, "| {} |                                                   | {} |", end, self.marker(14))?;
         write!(f, "|")?;
         for spot_index in (15..30).rev(){
-            playername = '-';
-            if(self.playerPositions[0] == spot_index){
-                playername = 'A';
-            }
-            if(self.playerPositions[1] == spot_index){
-                playername = 'B';
-            }
-            write!(f, " {} |", playername)?;
+            write!(f, " {} |", self.marker(spot_index))?;
         }
         writeln!(f, "")?;
         write!(f, " Board {:?}", self.playerPositions)
