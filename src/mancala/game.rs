@@ -146,8 +146,11 @@ impl State for MancalaState {
 
     }
 
-    fn is_valid_move(&self, action: <MancalaState as State>::Action) -> bool {
-        let i = action as u8;
+    fn is_valid_move(&self, pit: <MancalaState as State>::Action) -> bool {
+        if self.board[pit as usize] == 0 {
+            return false;
+        }
+        let i = pit as u8;
         if self.playerturn == Player1 {
             i < 6
         } else {
@@ -162,7 +165,7 @@ impl State for MancalaState {
 			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
 		};
 
-		return pits.into_iter().filter(|&p| self.board[p as usize] != 0).collect();
+		return pits.into_iter().filter(|&p| self.is_valid_move(action)).collect();
     }
     
 }
