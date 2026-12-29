@@ -1,4 +1,3 @@
-use std::println;
 use std::fmt;
 use std::writeln;
 
@@ -54,10 +53,21 @@ pub enum PlayerTurn {
 }
 
 #[derive(Clone, Copy)]
-pub struct MancalaState {
-    pub board: [u8; 14],
+pub struct MancalaState<const N: usize = 14> {
+    pub board: [u8; N],
     pub playerturn: PlayerTurn
-    // pub action: u8
+}
+
+impl<const N: usize> MancalaState<N> {
+    fn new(default_pit_count: u8, p1_store: usize, p2_store: usize) -> Self {
+        let mut board = [default_pit_count; N];
+        board[p1_store] = 0;
+        board[p2_store] = 0;
+        Self {
+            board: board,
+            playerturn: PlayerTurn::Player1
+        }
+    }
 }
 
 impl fmt::Display for MancalaState {
@@ -87,18 +97,18 @@ impl State for MancalaState {
         //Drop Em
         let mut pit_index = start_index;
         for _ in 1..(num_chips+1) as usize{
-            pit_index = (pit_index + 1) % Mancala::NUM_PITS_AND_STORES;
+            pit_index = (pit_index + 1) % self.board.len();
             //Skip the Opponents Store
             if (self.playerturn == Player2 && pit_index == 6) ||
                 (self.playerturn == Player1 && pit_index == 13) {
-                pit_index = (pit_index + 1) % Mancala::NUM_PITS_AND_STORES;
+                pit_index = (pit_index + 1) % self.board.len();
             }
             self.board[pit_index] += 1;
         }
         
         //If you End on your side and the Opponents Blank, Capture
         if pit_index != 6 && pit_index != 13 {
-            let opposite_pit_index = Mancala::NUM_PITS - pit_index;
+            let opposite_pit_index = self.board.len() - 2 - pit_index;
             if self.board[pit_index] == 1 && self.board[opposite_pit_index] > 0 && Mancala::is_player_side(&self.playerturn, pit_index) && pit_index != Mancala::player_home_index(&self.playerturn) {
                 let captured_total = 1 + self.board[opposite_pit_index];
                 self.board[pit_index] = 0;
@@ -173,30 +183,23 @@ impl State for MancalaState {
 pub struct Mancala {
     pub(crate) state: MancalaState,
     pub players: [Box<dyn Player<Mancala>>; 2],
-    pub pending_game_state: Option<PitChoice>
 }
 
 impl Mancala {
-    const NUM_PITS: usize = 12; 
-    const NUM_STORES: usize = 2; 
-    const NUM_PITS_AND_STORES: usize = Mancala::NUM_PITS + Mancala::NUM_STORES ; 
+    // Warning: make_move, fmt::Display, and minimax heuristics do not respect generics
+    const P1_STORE: usize = 6;
+    const P2_STORE: usize = 13;
 
-    pub fn new(state: MancalaState, players: [Box<dyn Player<Mancala>>; 2]) -> Self {
-        Self { state, players, pending_game_state: None }
+    pub fn new(players: [Box<dyn Player<Mancala>>; 2]) -> Self {
+        Self {
+            // 14 slots, 4 stones per pit
+            state: MancalaState::<14>::new(4, Self::P1_STORE, Self::P2_STORE),
+            players
+        }
     }
 
     fn is_player_side(player: &PlayerTurn, pit_index: usize ) -> bool {
-        if pit_index < 7 {
-            match player {
-                Player1 => true,
-                Player2 => false
-            }
-        }else{
-            match player {
-                Player1 => false,
-                Player2 => true
-            }
-        }
+        (pit_index < 7) == matches!(player, Player1)
     }
 
     fn state_home_index(state: &MancalaState) -> usize {
@@ -205,44 +208,25 @@ impl Mancala {
 
     fn player_home_index(player: &PlayerTurn) -> usize {
         match player{
-            Player1 => 6,
-            Player2 => 13
+            Player1 => Self::P1_STORE,
+            Player2 => Self::P2_STORE,
         }
     }
-
-    // fn add_stone_to_space(&mut self, pit_index: u8) {
-    //     self::MancalaState.board[pit_index] += 1;
-    // }
 }
 
 impl Game for Mancala {
     type State = MancalaState;
 
-    fn run(&mut self) -> (){
-
-        println!("{}", self.state);
+    fn run(&mut self, mut on_move: impl FnMut(&MancalaState)) -> (){
         //Loop
         loop {
-            //Take Player Whose Turn it is
-            //Match Player Type
-            if self.state.playerturn == Player1 {
-                //Apply move to board
-                self.state.make_move(self.players[0].choose_move(&self.state).unwrap_or(Pit0));
-            } else {
-                self.state.make_move(self.players[1].choose_move(&self.state).unwrap_or(Pit7));
-            }
-
             println!("{}", self.state);
+            let player = &self.players[self.state.playerturn as usize];
+            let Some(action) = player.choose_move(&self.state) else {
+                break;
+            };
+            self.state.make_move(action);
+            on_move(&self.state);
         }
     }
-
-    fn schedule_make_move(&mut self, action: <Self::State as State>::Action) {
-        self.pending_game_state = Some(action);
-    }
-    
-    fn execute_make_move(&mut self) {
-        if let Some(a) = self.pending_game_state { self.state.make_move(a);}
-    }
-    
-    
 }

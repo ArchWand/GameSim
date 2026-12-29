@@ -10,8 +10,5 @@ pub trait State {
 pub trait Game: Sized {
     type State: State;
 
-    fn run(&mut self);
-
-    fn schedule_make_move(&mut self, action: <Self::State as State>::Action);
-    fn execute_make_move(&mut self);
+    fn run(&mut self, on_move: impl FnMut(&Self::State));
 }

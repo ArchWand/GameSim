@@ -1,4 +1,5 @@
 use std::io;
+use std::sync::mpsc::{self, Receiver, Sender};
 use rand::seq::IndexedRandom;
 
 use core::clone::Clone;
@@ -33,14 +34,14 @@ impl Player<Mancala> for HumanPlayer {
 			}
 
 			let Ok(pit) = input.trim().parse::<usize>() else {
-				println!("Please enter a number.");
+				println!("Enter a number.");
 				continue;
 			};
 
 			let action = match PitChoice::try_from(pit) {
 				Ok(action) if state.is_valid_move(action) => action,
 				_ => {
-					println!("{pit} is not a valid pit.");
+					println!("Select a non-empty pit.");
 					continue;
 				}
 			};
@@ -48,9 +49,43 @@ impl Player<Mancala> for HumanPlayer {
 			return Some(action);
 		}
 	}
-	
-	fn is_interactive(&self) -> bool {
-		true
+}
+
+pub struct UiPlayer {
+	sender: Sender<PitChoice>,
+	clicks: Receiver<PitChoice>,
+}
+
+impl UiPlayer {
+	pub fn new() -> Self {
+		let (sender, clicks) = mpsc::channel();
+		Self { sender, clicks }
+	}
+}
+ 
+impl Player<Mancala> for UiPlayer {
+	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
+		if state.valid_moves().is_empty() {
+			return None;
+		};
+
+		// Clear clicks from before our turn
+		while self.clicks.try_recv().is_ok() {};
+
+		loop {
+			let Ok(pit) = self.clicks.recv() else {
+				println!("UI pipe closed.");
+				break None;
+			};
+			if state.is_valid_move(pit) {
+				break Some(pit);
+			}
+			println!("Select a non-empty pit.");
+		}
+	}
+
+	fn ui_sender(&self) -> Option<Sender<PitChoice>> {
+		Some(self.sender.clone())
 	}
 }
 
@@ -59,9 +94,6 @@ pub struct RandomPlayer;
 impl Player<Mancala> for RandomPlayer {
 	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
 		state.valid_moves().choose(&mut rand::rng()).copied()
-	}
-	fn is_interactive(&self) -> bool {
-		false
 	}
 }
 
@@ -75,7 +107,7 @@ impl<H> MinimaxPlayer<H> {
 	}
 }
 
-impl<H: Heuristic<MancalaState>> Player<Mancala> for MinimaxPlayer<H> {
+impl<H: Heuristic<MancalaState> + Send> Player<Mancala> for MinimaxPlayer<H> {
 	fn choose_move(&self, state: &MancalaState) -> Option<PitChoice> {
 		let moves = state.valid_moves().into_iter();
 		let score = |&action: &PitChoice| {
@@ -90,8 +122,5 @@ impl<H: Heuristic<MancalaState>> Player<Mancala> for MinimaxPlayer<H> {
 			None => "None".to_string()
 		});
 		choice
-	}
-	fn is_interactive(&self) -> bool {
-		false
 	}
 }
