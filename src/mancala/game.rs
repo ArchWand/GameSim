@@ -165,7 +165,7 @@ impl State for MancalaState {
 			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
 		};
 
-		return pits.into_iter().filter(|&p| self.is_valid_move(action)).collect();
+		return pits.into_iter().filter(|&p| self.is_valid_move(p)).collect();
     }
     
 }
@@ -217,7 +217,6 @@ impl Mancala {
 
 impl Game for Mancala {
     type State = MancalaState;
-    type Action = PitChoice;
 
     fn run(&mut self) -> (){
 
@@ -237,7 +236,7 @@ impl Game for Mancala {
         }
     }
 
-    fn schedule_make_move(&mut self, action: Self::Action) {
+    fn schedule_make_move(&mut self, action: <Self::State as State>::Action) {
         self.pending_game_state = Some(action);
     }
     
