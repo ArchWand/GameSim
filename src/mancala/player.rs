@@ -11,11 +11,16 @@ use crate::mancala::game::{Mancala, MancalaState, PitChoice};
 use crate::types::player::Player;
 use crate::util::minimax::{Heuristic, minimax2};
 
-pub struct HumanPlayer;
+#[allow(dead_code)]
+pub struct HumanPlayer {
+	id: u8,
+	name: String,
+}
 
 impl HumanPlayer {
-	pub fn new(id: u8, name: &str) -> Self {
-		Self { }
+	#[allow(dead_code)]
+	pub fn new(id: u8, name: String) -> Self {
+		Self { id, name }
 	}
 }
 
@@ -51,12 +56,14 @@ impl Player<Mancala> for HumanPlayer {
 	}
 }
 
+#[allow(dead_code)]
 pub struct UiPlayer {
 	sender: Sender<PitChoice>,
 	clicks: Receiver<PitChoice>,
 }
 
 impl UiPlayer {
+	#[allow(dead_code)]
 	pub fn new() -> Self {
 		let (sender, clicks) = mpsc::channel();
 		Self { sender, clicks }
@@ -89,6 +96,7 @@ impl Player<Mancala> for UiPlayer {
 	}
 }
 
+#[allow(dead_code)]
 pub struct RandomPlayer;
 
 impl Player<Mancala> for RandomPlayer {
@@ -97,11 +105,13 @@ impl Player<Mancala> for RandomPlayer {
 	}
 }
 
+#[allow(dead_code)]
 pub struct MinimaxPlayer<H> {
 	heuristic: PhantomData<H>,
 }
 
 impl<H> MinimaxPlayer<H> {
+	#[allow(dead_code)]
 	pub fn new() -> Self {
 		Self { heuristic: PhantomData }
 	}

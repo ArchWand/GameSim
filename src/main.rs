@@ -9,7 +9,7 @@ mod tests;
 use types::game::Game;
 use mancala::game::Mancala;
 use mancala::player::*;
-use util::minimax::{StoreDiffAndWin, SumSideAndStore};
+use util::minimax::{StoreDiffAndWin};
 use ui::App;
 
 fn main() {
@@ -19,8 +19,9 @@ fn main() {
     let mut mancala: Mancala = Mancala::new([
         // Box::new(HumanPlayer::new(0, "Player 1")),
         // Box::new(HumanPlayer::new(1, "Player 2")),
+        Box::new(UiPlayer::new()),
         // Box::new(RandomPlayer),
-        Box::new(MinimaxPlayer::<SumSideAndStore>::new()),
+        // Box::new(MinimaxPlayer::<SumSideAndStore>::new()),
         Box::new(MinimaxPlayer::<StoreDiffAndWin>::new()),
     ]);
 

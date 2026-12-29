@@ -64,7 +64,7 @@ const SPACING_X: f32 = 100.0;
 
 const RADIUS: f32 = 40.0;
 
-const FIBONACCI_ANGLE: f32 = 137.5;
+// const FIBONACCI_ANGLE: f32 = 137.5;
 
 fn pos_to_index( mouse_pos: Pos2) -> Option<u8> {
 	let mut dist;
@@ -87,10 +87,10 @@ fn circle_offset (j:u8, num:u8) -> egui::Vec2 {
 	egui::Vec2 { x: (RADIUS/2.0) * (j as f32 * 360.0/num as f32).to_radians().sin(), y: (RADIUS/2.0) *(j as f32* 360.0/num as f32).to_radians().cos()}
 }
 
-fn fibonacci_offset (j:u8) -> egui::Vec2 {
-	let fib_rad_scale = 15.0;
-	egui::Vec2 { x: (((j+1) as f32).sqrt() * fib_rad_scale) * ((j+1) as f32 * FIBONACCI_ANGLE).to_radians().cos(), y: (((j+1) as f32).sqrt() * fib_rad_scale) *((j+1) as f32* FIBONACCI_ANGLE).to_radians().sin()}
-}
+// fn fibonacci_offset (j:u8) -> egui::Vec2 {
+// 	let fib_rad_scale = 15.0;
+// 	egui::Vec2 { x: (((j+1) as f32).sqrt() * fib_rad_scale) * ((j+1) as f32 * FIBONACCI_ANGLE).to_radians().cos(), y: (((j+1) as f32).sqrt() * fib_rad_scale) *((j+1) as f32* FIBONACCI_ANGLE).to_radians().sin()}
+// }
 
 
 impl eframe::App for App {

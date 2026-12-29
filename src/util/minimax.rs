@@ -50,6 +50,7 @@ pub fn minimax2helper<H>(state: &MancalaState, me: PlayerTurn, depth: u8, mut al
     best
 }
 
+#[allow(dead_code)]
 pub struct StoreDifference;
 impl Heuristic<MancalaState> for StoreDifference {
     fn eval_heuristic(state: &MancalaState, me: PlayerTurn) -> i32 {
@@ -58,6 +59,7 @@ impl Heuristic<MancalaState> for StoreDifference {
     }
 }
 
+#[allow(dead_code)]
 pub struct StoreDiffAndWin;
 impl Heuristic<MancalaState> for StoreDiffAndWin {
     fn eval_heuristic(state: &MancalaState, me: PlayerTurn) -> i32 {
@@ -77,6 +79,7 @@ impl Heuristic<MancalaState> for StoreDiffAndWin {
     }
 }
 
+#[allow(dead_code)]
 pub struct SumSideAndStore;
 impl Heuristic<MancalaState> for SumSideAndStore {
     fn eval_heuristic(state: &MancalaState, me: PlayerTurn) -> i32 {
