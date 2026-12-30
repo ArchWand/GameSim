@@ -1,9 +1,9 @@
 use std::fmt;
 use std::writeln;
 
-use crate::types::game::{Game, State};
-use crate::mancala::game::{PitChoice::*, PlayerTurn::*};
-use crate::types::player::Player;
+use crate::types::game::{Game, State, PlayerTurn::*};
+use crate::mancala::game::PitChoice::*;
+use crate::types::{game::PlayerTurn, player::Player};
 
 
 #[derive(Clone, Copy)]
@@ -46,12 +46,6 @@ impl TryFrom<usize> for PitChoice {
     }
 }
 
-#[derive(PartialEq, Debug, Clone, Copy)]
-pub enum PlayerTurn {
-    Player1,
-    Player2
-}
-
 #[derive(Clone, Copy)]
 pub struct MancalaState<const N: usize = 14> {
     pub board: [u8; N],
@@ -85,7 +79,11 @@ impl fmt::Display for MancalaState {
 impl State for MancalaState {
     type Action = PitChoice; //This could be tuple of (Pitchoice, capture_decission: bool), which would be check if you capture.
 
-    fn make_move(&mut self, action: PitChoice){
+    fn get_player_turn(&self) -> PlayerTurn {
+        self.playerturn
+    }
+
+    fn make_move(&mut self, action: PitChoice) {
         let start_index= action as usize;
         let num_chips = self.board[start_index];
 
@@ -99,8 +97,8 @@ impl State for MancalaState {
         for _ in 1..(num_chips+1) as usize{
             pit_index = (pit_index + 1) % self.board.len();
             //Skip the Opponents Store
-            if (self.playerturn == Player2 && pit_index == 6) ||
-                (self.playerturn == Player1 && pit_index == 13) {
+            if (self.playerturn == PlayerTurn::Player2 && pit_index == 6) ||
+                (self.playerturn == PlayerTurn::Player1 && pit_index == 13) {
                 pit_index = (pit_index + 1) % self.board.len();
             }
             self.board[pit_index] += 1;
@@ -122,9 +120,9 @@ impl State for MancalaState {
         let sum_p2_side: u8 = self.board[7..13].iter().sum();
         
         match self.playerturn {
-            Player1 => {
+            PlayerTurn::Player1 => {
                 if sum_p1_side == 0 {
-                    self.board[Mancala::player_home_index(&Player2)] += sum_p2_side;
+                    self.board[Mancala::player_home_index(&PlayerTurn::Player2)] += sum_p2_side;
                     for i in 7..13 as usize{
                         self.board[i] = 0;
                     }
@@ -145,10 +143,10 @@ impl State for MancalaState {
             //Dont Turn Update
         }else{
             match self.playerturn {
-                Player1 => {
+                PlayerTurn::Player1 => {
                     self.playerturn = Player2;
                 },
-                Player2 => {
+                PlayerTurn::Player2 => {
                     self.playerturn = Player1;
                 }
             }
@@ -161,7 +159,7 @@ impl State for MancalaState {
             return false;
         }
         let i = pit as u8;
-        if self.playerturn == Player1 {
+        if self.playerturn == PlayerTurn::Player1 {
             i < 6
         } else {
             i > 6
@@ -169,7 +167,7 @@ impl State for MancalaState {
     }
 
     fn valid_moves(&self) -> Vec<<MancalaState as State>::Action> {
-        let pits = if self.playerturn == Player1 {
+        let pits = if self.playerturn == PlayerTurn::Player1 {
 			[Pit0, Pit1, Pit2, Pit3, Pit4, Pit5]
 		} else {
 			[Pit7, Pit8, Pit9, Pit10, Pit11, Pit12]
@@ -199,7 +197,7 @@ impl Mancala {
     }
 
     fn is_player_side(player: &PlayerTurn, pit_index: usize ) -> bool {
-        (pit_index < 7) == matches!(player, Player1)
+        (pit_index < 7) == matches!(player, PlayerTurn::Player1)
     }
 
     fn state_home_index(state: &MancalaState) -> usize {
@@ -208,8 +206,8 @@ impl Mancala {
 
     fn player_home_index(player: &PlayerTurn) -> usize {
         match player{
-            Player1 => Self::P1_STORE,
-            Player2 => Self::P2_STORE,
+            PlayerTurn::Player1 => Self::P1_STORE,
+            PlayerTurn::Player2 => Self::P2_STORE,
         }
     }
 }

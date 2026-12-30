@@ -1,8 +1,7 @@
-use core::iter::IntoIterator;
 use std::fmt;
 use std::writeln;
 
-use crate::types::game::{Game, State};
+use crate::types::game::{Game, State, PlayerTurn};
 use crate::types::player::Player;
 
 #[derive(Clone, Copy)]
@@ -54,12 +53,6 @@ impl Position {
     }
 }
 
-#[derive(PartialEq, Debug, Clone, Copy)]
-pub enum PlayerTurn {
-    Player1,
-    Player2
-}
-
 #[derive(Clone, Copy)]
 pub struct QuoridorState {
     pub fences: [[[bool; 2]; 8]; 8],
@@ -95,6 +88,10 @@ impl State for QuoridorState {
 
     fn make_move(&mut self, action: Self::Action) {
         todo!();
+    }
+
+    fn get_player_turn(&self) -> PlayerTurn {
+        self.playerturn
     }
 
     fn is_valid_move(&self, action: Self::Action) -> bool {
@@ -144,7 +141,7 @@ pub struct Quoridor {
 }
 
 impl Quoridor {
-    pub fn new(players: [Box<dyn Player<Mancala>>; 2]) -> Self {
+    pub fn new(players: [Box<dyn Player<Quoridor>>; 2]) -> Self {
         Self {
             // 14 slots, 4 stones per pit
             state: QuoridorState::new(),

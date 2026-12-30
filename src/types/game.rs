@@ -1,14 +1,23 @@
+pub trait Game: Sized {
+    type State: State;
+
+    fn run(&mut self, on_move: impl FnMut(&Self::State));
+}
+
 pub trait State {
     type Action;
     fn make_move(&mut self, action: Self::Action);
+
+    fn get_player_turn(&self) -> PlayerTurn;
 
     // Valid moves
     fn is_valid_move(&self, action: Self::Action) -> bool;
     fn valid_moves(&self) -> Vec<Self::Action>;
 }
 
-pub trait Game: Sized {
-    type State: State;
-
-    fn run(&mut self, on_move: impl FnMut(&Self::State));
+#[derive(PartialEq, Debug, Clone, Copy)]
+pub enum PlayerTurn {
+    Player1,
+    Player2
 }
+
