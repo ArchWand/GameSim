@@ -3,6 +3,7 @@ use std::writeln;
 
 use crate::types::game::{Game, State, PlayerTurn};
 use crate::types::player::Player;
+use Orientation::*;
 
 #[derive(Clone, Copy)]
 pub enum QuoridorMove {
@@ -11,7 +12,7 @@ pub enum QuoridorMove {
     },
     PlaceFence {
         position: Position,
-        orientation: FenceOrientation,
+        orientation: Orientation,
     },
 }
 
@@ -39,19 +40,32 @@ pub enum Direction {
     Right,
 }
 
-#[derive(Clone, Copy, Debug)]
-pub enum FenceOrientation {
+impl Direction {
+    const DIRS: [Direction; 4] = [Self::Up, Self::Down, Self::Left, Self::Right];
+
+    const fn delta(self) -> (isize, isize) {
+        match self {
+            Self::Up => (-1, 0),
+            Self::Down => (1, 0),
+            Self::Left => (0, -1),
+            Self::Right => (0, 1),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Orientation {
     Horizontal = 0,
     Vertical,
 }
 
-impl TryFrom<usize> for FenceOrientation {
+impl TryFrom<usize> for Orientation {
     type Error = ();
     
     fn try_from(value: usize) -> Result<Self, Self::Error> {
         match value {
-            0  => Ok(FenceOrientation::Horizontal),
-            1  => Ok(FenceOrientation::Vertical),
+            0  => Ok(Horizontal),
+            1  => Ok(Vertical),
             _ => Err(()),
         }
     }
@@ -67,6 +81,14 @@ impl Position {
     pub fn new(row: usize, col: usize) -> Self {
         Self { row, col }
     }
+
+    /// Adjacent position, or None if out of bounds
+    fn step(&self, dir: Direction, rows: usize, cols: usize) -> Option<Position> {
+        let (dr, dc) = dir.delta();
+        let new_row = self.row.checked_add_signed(dr)?;
+        let new_col = self.col.checked_add_signed(dc)?;
+        (new_row < rows && new_col < cols).then_some(Position::new(new_row, new_col))
+    }
 }
 
 impl fmt::Display for Position {
@@ -78,23 +100,41 @@ impl fmt::Display for Position {
 #[derive(Clone, Copy)]
 pub struct QuoridorState {
     pub fences: [[[bool; 2]; 8]; 8],
-    pub player1: Position,
-    pub player2: Position,
-    pub player1fences: u8,
-    pub player2fences: u8,
+    pub players: [Position; 2],
+    pub player_fences: [u8; 2],
     pub playerturn: PlayerTurn,
+    pub jump_orientation: Option<Orientation>,
 }
 
 impl QuoridorState {
     fn new() -> Self {
         Self {
             fences: [[[false; 2]; 8]; 8],
-            player1: Position::new(0, 4),
-            player2: Position::new(8, 4),
-            player1fences: 10,
-            player2fences: 10,
+            players: [Position::new(0, 4), Position::new(8, 4)],
+            player_fences: [10; 2],
             playerturn: PlayerTurn::Player1,
+            jump_orientation: None,
         }
+    }
+
+    fn is_fenced(&self, pos: Position, dir: Direction) -> bool {
+        let Position { row, col } = pos;
+        let up = row.wrapping_sub(1);
+        let left = col.wrapping_sub(1);
+
+        let (first, second, orientation) = match dir {
+            Direction::Up    => ((up,  left), (up,  col),  Horizontal),
+            Direction::Down  => ((row, left), (row, col),  Horizontal),
+            Direction::Left  => ((up,  left), (row, left), Vertical),
+            Direction::Right => ((up,  col),  (row, col),  Vertical),
+        };
+
+        [first, second].into_iter()
+            .any(|(r, c)| r < 8 && c < 8 && self.fences[r][c][orientation as usize])
+    }
+
+    pub fn is_jump(&self) -> bool {
+        self.jump_orientation.is_some()
     }
 }
 
@@ -106,15 +146,15 @@ impl fmt::Display for QuoridorState {
             write!(f, "   ")?;
             for col in 0..9 {
                 let cell = match Position::new(row, col) {
-                    p if self.player1 == p => '1',
-                    p if self.player2 == p => '2',
+                    p if self.players[0] == p => '1',
+                    p if self.players[1] == p => '2',
                     _ => '.',
                 };
                 write!(f, "{cell}")?;
 
                 if col == 8 { break; } // Fencepost paradox
-                let fenced = (self.fences[row][col][FenceOrientation::Vertical as usize]) ||
-                    (row > 0 && self.fences[row - 1][col][FenceOrientation::Vertical as usize]);
+                let fenced = (self.fences[row][col][Vertical as usize]) ||
+                    (row > 0 && self.fences[row - 1][col][Vertical as usize]);
                 f.write_str(if fenced { " | " } else { "   " })?;
             }
             writeln!(f, " ")?;
@@ -126,10 +166,10 @@ impl fmt::Display for QuoridorState {
 
             for col in 0..8 {
                 let mid = 4 * (col + 1);
-                if self.fences[row][col][FenceOrientation::Horizontal as usize] {
+                if self.fences[row][col][Horizontal as usize] {
                     line[mid - 3..=mid + 3].fill('-');
                 }
-                if self.fences[row][col][FenceOrientation::Vertical as usize] {
+                if self.fences[row][col][Vertical as usize] {
                     line[mid] = '|';
                 }
             }
@@ -142,7 +182,7 @@ impl fmt::Display for QuoridorState {
         writeln!(
             f,
             "Fences left: player 1 = {}, player 2 = {}",
-            self.player1fences, self.player2fences
+            self.player_fences[0], self.player_fences[1]
         )
     }
 }
@@ -151,7 +191,20 @@ impl State for QuoridorState {
     type Action = QuoridorMove;
 
     fn make_move(&mut self, action: Self::Action) {
-        todo!();
+        // If invalid, don't do it
+        if !self.is_valid_move(action) {
+            return;
+        }
+
+        // Matching moving the pawn
+            // Move the pawn
+            // If standing on another pawn
+                // If possible, jump over
+                // Else, find jump_orientation and potential spots.
+                    // Potential spots must not be fenced and not have a pawn on it.
+                    // If 1 spot, go so
+                    // Else, save jump_orientation and end the move
+        // Otherwise place a fence
     }
 
     fn get_player_turn(&self) -> PlayerTurn {
@@ -161,13 +214,42 @@ impl State for QuoridorState {
     fn is_valid_move(&self, action: Self::Action) -> bool {
         match action {
             QuoridorMove::MovePawn { direction } => {
-                todo!();
+                if let Some(jump) = self.jump_orientation {
+                    return match direction {
+                        Direction::Up | Direction::Down => jump == Vertical,
+                        Direction::Left | Direction::Right => jump == Horizontal,
+                    }
+                }
+                if self.is_fenced(self.players[self.playerturn as usize], direction) {
+                    false
+                } else if todo!("stepping would land you on the other pawn") { // Jump over
+                    if todo!("is_fenced") {
+                        if todo!("not fenced on at least one side to either side of the other pawn")
+                            && todo!("not occupied by a pawn on that same side") {
+                                true
+                            } else {
+                                false
+                        }
+                    } else if todo!("will not land on another pawn") {
+                        true
+                    } else {
+                        true
+                    }
+                } else { // Open space
+                    true
+                }
             }
             QuoridorMove::PlaceFence {
-                position,
-                orientation,
+                position: pos,
+                orientation: o,
             } => {
-                todo!();
+                !self.is_jump()
+                    && self.player_fences[self.playerturn as usize] > 0
+                    && !self.fences[pos.row][pos.col][Horizontal as usize]
+                    && !self.fences[pos.row][pos.col][Vertical as usize]
+                    && todo!("fence is not within 2 with a fence of the same orientation {o:?}")
+                    && todo!("there still exists a path for all players to the end once the fence is placed")
+                        // Is there a better way than running A* on all squares?
             }
         }
     }
@@ -182,7 +264,7 @@ impl State for QuoridorState {
 
         let fence_moves = (0..8).flat_map(|row| {
             (0..8).flat_map(move |col| {
-                [ FenceOrientation::Horizontal, FenceOrientation::Vertical, ]
+                [ Horizontal, Vertical, ]
                     .into_iter()
                     .map(move |orientation| {
                         QuoridorMove::PlaceFence {

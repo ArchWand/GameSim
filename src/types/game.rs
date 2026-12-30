@@ -7,6 +7,7 @@ pub trait Game: Sized {
 pub trait State: Clone {
     type Action;
     fn make_move(&mut self, action: Self::Action);
+	fn undo_move(&mut self, _action: Self::Action) { unimplemented!(); }
 
     fn get_player_turn(&self) -> PlayerTurn;
 

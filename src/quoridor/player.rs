@@ -1,4 +1,3 @@
-use std::io;
 use std::sync::mpsc::{self, Receiver, Sender};
 use rand::seq::IndexedRandom;
 
@@ -8,7 +7,7 @@ use core::option::Option::None;
 
 use crate::types::game::State;
 use crate::types::player::Player;
-use crate::quoridor::game::{Direction, FenceOrientation, Position, Quoridor, QuoridorMove, QuoridorState};
+use crate::quoridor::game::{Direction, Orientation, Position, Quoridor, QuoridorMove, QuoridorState};
 use crate::util::{helper::read_value, minimax::{Heuristic, minimax2}};
 
 #[allow(dead_code)]
@@ -36,15 +35,19 @@ impl Player<Quoridor> for HumanPlayer {
 		}
 
 		loop {
-			let move_type = read_value::<MoveType>(
-				"Move [p]awn or place [f]ence: ",
-				"Enter 'p' or 'f'.",
-				|s| match s.trim() {
-					"p" => Some(MoveType::Pawn),
-					"f" => Some(MoveType::Fence),
-					_ => None,
-				}
-			)?;
+			let move_type = if !state.is_jump() {
+				read_value::<MoveType>(
+					"Move [p]awn or place [f]ence: ",
+					"Enter 'p' or 'f'.",
+					|s| match s.trim() {
+						"p" => Some(MoveType::Pawn),
+						"f" => Some(MoveType::Fence),
+						_ => None,
+					}
+				)?
+			} else {
+				MoveType::Pawn
+			};
 
 			let action = match move_type {
 				MoveType::Pawn => {
@@ -63,10 +66,10 @@ impl Player<Quoridor> for HumanPlayer {
 				}
 				MoveType::Fence => {
 					let row = read_value( "Row:", "Enter row number (0-7).",
-						|s| s.parse::<u8>().ok().filter(|&n| n < 8),
+						|s| s.parse::<usize>().ok().filter(|&n| n < 8),
 					)?;
 					let col = read_value( "Col:", "Enter column number (0-7).",
-						|s| s.parse::<u8>().ok().filter(|&n| n < 8),
+						|s| s.parse::<usize>().ok().filter(|&n| n < 8),
 					)?;
 					let position = Position::new(row, col);
 
@@ -74,8 +77,8 @@ impl Player<Quoridor> for HumanPlayer {
 						"[H]orizontal or [V]ertical?",
 						"Select orientation (H or V).",
 						|s| match s {
-							"H" => Some(FenceOrientation::Horizontal),
-							"V" => Some(FenceOrientation::Vertical),
+							"H" => Some(Orientation::Horizontal),
+							"V" => Some(Orientation::Vertical),
 							_ => None,
 						},
 					)?;
