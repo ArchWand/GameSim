@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use eframe::egui::{self, Pos2};
 
-use crate::types::game::Game;
-use crate::mancala::game::{Mancala, MancalaState, PitChoice, PlayerTurn::*};
+use crate::types::game::{Game, PlayerTurn::*};
+use crate::mancala::game::{Mancala, MancalaState, PitChoice, };
 use crate::util::minimax::{StoreDiffAndWin, minimax2};
 
 pub struct App {
