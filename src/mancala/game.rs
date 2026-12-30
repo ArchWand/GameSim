@@ -85,7 +85,7 @@ impl fmt::Display for MancalaState {
 impl State for MancalaState {
     type Action = PitChoice; //This could be tuple of (Pitchoice, capture_decission: bool), which would be check if you capture.
 
-    fn make_move(&mut self, action: PitChoice){
+    fn make_move(&mut self, action: Self::Action){
         let start_index= action as usize;
         let num_chips = self.board[start_index];
 
@@ -156,7 +156,7 @@ impl State for MancalaState {
 
     }
 
-    fn is_valid_move(&self, pit: <MancalaState as State>::Action) -> bool {
+    fn is_valid_move(&self, pit: Self::Action) -> bool {
         if self.board[pit as usize] == 0 {
             return false;
         }
@@ -168,7 +168,7 @@ impl State for MancalaState {
         }
     }
 
-    fn valid_moves(&self) -> Vec<<MancalaState as State>::Action> {
+    fn valid_moves(&self) -> Vec<Self::Action> {
         let pits = if self.playerturn == Player1 {
 			[Pit0, Pit1, Pit2, Pit3, Pit4, Pit5]
 		} else {
@@ -217,8 +217,7 @@ impl Mancala {
 impl Game for Mancala {
     type State = MancalaState;
 
-    fn run(&mut self, mut on_move: impl FnMut(&MancalaState)) -> (){
-        //Loop
+    fn run(&mut self, mut on_move: impl FnMut(&Self::State)) -> () {
         loop {
             println!("{}", self.state);
             let player = &self.players[self.state.playerturn as usize];
