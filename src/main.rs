@@ -1,7 +1,6 @@
 mod types;
 mod mancala;
 mod util;
-mod ui;
 
 #[cfg(test)]
 mod tests;
@@ -9,8 +8,8 @@ mod tests;
 use types::game::Game;
 use mancala::game::Mancala;
 use mancala::player::*;
+use mancala::ui::App;
 use util::minimax::{StoreDiffAndWin};
-use ui::App;
 
 fn main() {
     // Force the UI to render
