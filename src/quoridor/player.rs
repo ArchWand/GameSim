@@ -62,11 +62,11 @@ impl Player<Quoridor> for HumanPlayer {
 					QuoridorMove::MovePawn { direction }
 				}
 				MoveType::Fence => {
-					let row = read_value( "Row:", "Enter row number (0-8).",
-						|s| s.parse::<u8>().ok().filter(|&n| n <= 8),
+					let row = read_value( "Row:", "Enter row number (0-7).",
+						|s| s.parse::<u8>().ok().filter(|&n| n < 8),
 					)?;
-					let col = read_value( "Col:", "Enter column number (0-8).",
-						|s| s.parse::<u8>().ok().filter(|&n| n <= 8),
+					let col = read_value( "Col:", "Enter column number (0-7).",
+						|s| s.parse::<u8>().ok().filter(|&n| n < 8),
 					)?;
 					let position = Position::new(row, col);
 

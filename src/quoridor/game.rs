@@ -57,14 +57,14 @@ impl TryFrom<usize> for FenceOrientation {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Position {
-    pub row: u8,
-    pub col: u8,
+    pub row: usize,
+    pub col: usize,
 }
 
 impl Position {
-    pub fn new(row: u8, col: u8) -> Self {
+    pub fn new(row: usize, col: usize) -> Self {
         Self { row, col }
     }
 }
@@ -100,8 +100,50 @@ impl QuoridorState {
 
 impl fmt::Display for QuoridorState {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        writeln!(f, "TODO");
-        todo!();
+        writeln!(f, "     0   1   2   3   4   5   6   7  ")?;
+
+        for row in 0..9 {
+            write!(f, "   ")?;
+            for col in 0..9 {
+                let cell = match Position::new(row, col) {
+                    p if self.player1 == p => '1',
+                    p if self.player2 == p => '2',
+                    _ => '.',
+                };
+                write!(f, "{cell}")?;
+
+                if col == 8 { break; } // Fencepost paradox
+                let fenced = (self.fences[row][col][FenceOrientation::Vertical as usize]) ||
+                    (row > 0 && self.fences[row - 1][col][FenceOrientation::Vertical as usize]);
+                f.write_str(if fenced { " | " } else { "   " })?;
+            }
+            writeln!(f, " ")?;
+
+
+            if row == 8 { break; } // Fencepost paradox
+            let mut line = [' '; 36];
+            line[0] = char::from(b'0' + row as u8);
+
+            for col in 0..8 {
+                let mid = 4 * (col + 1);
+                if self.fences[row][col][FenceOrientation::Horizontal as usize] {
+                    line[mid - 3..=mid + 3].fill('-');
+                }
+                if self.fences[row][col][FenceOrientation::Vertical as usize] {
+                    line[mid] = '|';
+                }
+            }
+
+            let line: String = line.iter().collect();
+            writeln!(f, "{row}{line}");
+        }
+
+        writeln!(f, "Turn: {:?}", self.playerturn)?;
+        writeln!(
+            f,
+            "Fences left: player 1 = {}, player 2 = {}",
+            self.player1fences, self.player2fences
+        )
     }
 }
 
