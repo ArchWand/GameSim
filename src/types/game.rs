@@ -4,7 +4,7 @@ pub trait Game: Sized {
     fn run(&mut self, on_move: impl FnMut(&Self::State));
 }
 
-pub trait State {
+pub trait State: Clone {
     type Action;
     fn make_move(&mut self, action: Self::Action);
 

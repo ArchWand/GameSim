@@ -8,8 +8,8 @@ use core::option::Option::None;
 
 use crate::types::game::State;
 use crate::types::player::Player;
-use crate::quoridor::game::{Quoridor, QuoridorState, QuoridorMove};
-use crate::util::minimax::{Heuristic, minimax2};
+use crate::quoridor::game::{Direction, FenceOrientation, Position, Quoridor, QuoridorMove, QuoridorState};
+use crate::util::{helper::read_value, minimax::{Heuristic, minimax2}};
 
 #[allow(dead_code)]
 pub struct HumanPlayer {
@@ -26,33 +26,72 @@ impl HumanPlayer {
 
 impl Player<Quoridor> for HumanPlayer {
 	fn choose_move(&self, state: &QuoridorState) -> Option<QuoridorMove> {
-		let mut input = String::new();
 		if state.valid_moves().is_empty() {
 			return None;
 		}
+
+		enum MoveType {
+			Pawn,
+			Fence,
+		}
+
 		loop {
-			input.clear();
-			todo!("prompt the user correctly");
-			println!("\nChoose a pit to move: ");
-			match io::stdin().read_line(&mut input) {
-				Ok(0) | Err(_) => return None,
-				Ok(_) => {}
+			let move_type = read_value::<MoveType>(
+				"Move [p]awn or place [f]ence: ",
+				"Enter 'p' or 'f'.",
+				|s| match s.trim() {
+					"p" => Some(MoveType::Pawn),
+					"f" => Some(MoveType::Fence),
+					_ => None,
+				}
+			)?;
+
+			let action = match move_type {
+				MoveType::Pawn => {
+					let direction = read_value(
+						"Select direction (wasd/UDLR/NESW): ",
+						"Select direction (wasd/UDLR/NESW).",
+						|s| match s.trim() {
+							"w" | "U" | "N" => Some(Direction::Up),
+							"s" | "D" | "E" => Some(Direction::Down),
+							"a" | "L" | "S" => Some(Direction::Left),
+							"d" | "R" | "W" => Some(Direction::Right),
+							_ => None,
+						}
+					)?;
+					QuoridorMove::MovePawn { direction }
+				}
+				MoveType::Fence => {
+					let row = read_value( "Row:", "Enter row number (0-8).",
+						|s| s.parse::<u8>().ok().filter(|&n| n <= 8),
+					)?;
+					let col = read_value( "Col:", "Enter column number (0-8).",
+						|s| s.parse::<u8>().ok().filter(|&n| n <= 8),
+					)?;
+					let position = Position::new(row, col);
+
+					let orientation = read_value(
+						"[H]orizontal or [V]ertical?",
+						"Select orientation (H or V).",
+						|s| match s {
+							"H" => Some(FenceOrientation::Horizontal),
+							"V" => Some(FenceOrientation::Vertical),
+							_ => None,
+						},
+					)?;
+
+					QuoridorMove::PlaceFence {
+						position,
+						orientation,
+					}
+				}
+			};
+
+			if state.is_valid_move(action) {
+				return Some(action);
 			}
 
-			// let Ok(pit) = input.trim().parse::<usize>() else {
-			// 	println!("Enter a number.");
-			// 	continue;
-			// };
-			//
-			// let action = match PitChoice::try_from(pit) {
-			// 	Ok(action) if state.is_valid_move(action) => action,
-			// 	_ => {
-			// 		println!("Select a non-empty pit.");
-			// 		continue;
-			// 	}
-			// };
-
-			return None;
+			println!("Invalid move.");
 		}
 	}
 }
@@ -106,32 +145,29 @@ impl Player<Quoridor> for RandomPlayer {
 	}
 }
 
-// #[allow(dead_code)]
-// pub struct MinimaxPlayer<H> {
-// 	heuristic: PhantomData<H>,
-// }
-//
-// impl<H> MinimaxPlayer<H> {
-// 	#[allow(dead_code)]
-// 	pub fn new() -> Self {
-// 		Self { heuristic: PhantomData }
-// 	}
-// }
-//
-// impl<H: Heuristic<QuoridorState> + Send> Player<Quoridor> for MinimaxPlayer<H> {
-// 	fn choose_move(&self, state: &QuoridorState) -> Option<QuoridorMove> {
-// 		let moves = state.valid_moves().into_iter();
-// 		let score = |&action: &QuoridorMove| {
-// 			let mut next = state.clone();
-// 			next.make_move(action);
-// 			minimax2::<H>(&next, state.playerturn, 7)
-// 		};
-//
-// 		let choice = moves.max_by_key(score);
-// 		println!("minimax chose {}", match choice {
-// 			Some(pit) => (pit as i32).to_string(),
-// 			None => "None".to_string()
-// 		});
-// 		choice
-// 	}
-// }
+#[allow(dead_code)]
+pub struct MinimaxPlayer<H> {
+	heuristic: PhantomData<H>,
+}
+
+impl<H> MinimaxPlayer<H> {
+	#[allow(dead_code)]
+	pub fn new() -> Self {
+		Self { heuristic: PhantomData }
+	}
+}
+
+impl<H: Heuristic<QuoridorState> + Send> Player<Quoridor> for MinimaxPlayer<H> {
+	fn choose_move(&self, state: &QuoridorState) -> Option<QuoridorMove> {
+		let moves = state.valid_moves().into_iter();
+		let score = |&action: &QuoridorMove| {
+			let mut next = state.clone();
+			next.make_move(action);
+			minimax2::<QuoridorState, H>(&next, state.playerturn, 7)
+		};
+
+		let choice = moves.max_by_key(score);
+		println!("minimax chose {}", choice.map(|m| m.to_string()).unwrap_or("None".to_string()));
+		choice
+	}
+}

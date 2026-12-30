@@ -123,7 +123,7 @@ impl<H: Heuristic<MancalaState> + Send> Player<Mancala> for MinimaxPlayer<H> {
 		let score = |&action: &PitChoice| {
 			let mut next = state.clone();
 			next.make_move(action);
-			minimax2::<H>(&next, state.playerturn, 7)
+			minimax2::<MancalaState, H>(&next, state.playerturn, 7)
 		};
 
 		let choice = moves.max_by_key(score);

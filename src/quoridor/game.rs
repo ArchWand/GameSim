@@ -15,7 +15,23 @@ pub enum QuoridorMove {
     },
 }
 
-#[derive(Clone, Copy)]
+impl fmt::Display for QuoridorMove {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Self::MovePawn { direction } => {
+                writeln!(f, "Move pawn {:?}", direction)
+            }
+            Self::PlaceFence {
+                position,
+                orientation,
+            } => {
+                writeln!(f, "Place a {:?} fence at {}", orientation, position)
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
 pub enum Direction {
     Up,
     Down,
@@ -23,7 +39,7 @@ pub enum Direction {
     Right,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub enum FenceOrientation {
     Horizontal = 0,
     Vertical,
@@ -48,8 +64,14 @@ pub struct Position {
 }
 
 impl Position {
-    fn new(row: u8, col: u8) -> Self {
+    pub fn new(row: u8, col: u8) -> Self {
         Self { row, col }
+    }
+}
+
+impl fmt::Display for Position {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "({}, {})", self.row, self.col)
     }
 }
 
@@ -158,7 +180,7 @@ impl Game for Quoridor {
             println!("{}", self.state);
             let player = &self.players[self.state.playerturn as usize];
             let Some(action) = player.choose_move(&self.state) else {
-                break;
+                break; // Game over
             };
             self.state.make_move(action);
             on_move(&self.state);
