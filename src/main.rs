@@ -1,5 +1,6 @@
 mod types;
 mod mancala;
+mod quoridor;
 mod util;
 
 #[cfg(test)]

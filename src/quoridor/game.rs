@@ -1,0 +1,170 @@
+use core::iter::IntoIterator;
+use std::fmt;
+use std::writeln;
+
+use crate::types::game::{Game, State};
+use crate::types::player::Player;
+
+#[derive(Clone, Copy)]
+pub enum QuoridorMove {
+    MovePawn {
+        direction: Direction,
+    },
+    PlaceFence {
+        position: Position,
+        orientation: FenceOrientation,
+    },
+}
+
+#[derive(Clone, Copy)]
+pub enum Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+#[derive(Clone, Copy)]
+pub enum FenceOrientation {
+    Horizontal = 0,
+    Vertical,
+}
+
+impl TryFrom<usize> for FenceOrientation {
+    type Error = ();
+    
+    fn try_from(value: usize) -> Result<Self, Self::Error> {
+        match value {
+            0  => Ok(FenceOrientation::Horizontal),
+            1  => Ok(FenceOrientation::Vertical),
+            _ => Err(()),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct Position {
+    pub row: u8,
+    pub col: u8,
+}
+
+impl Position {
+    fn new(row: u8, col: u8) -> Self {
+        Self { row, col }
+    }
+}
+
+#[derive(PartialEq, Debug, Clone, Copy)]
+pub enum PlayerTurn {
+    Player1,
+    Player2
+}
+
+#[derive(Clone, Copy)]
+pub struct QuoridorState {
+    pub fences: [[[bool; 2]; 8]; 8],
+    pub player1: Position,
+    pub player2: Position,
+    pub player1fences: u8,
+    pub player2fences: u8,
+    pub playerturn: PlayerTurn,
+}
+
+impl QuoridorState {
+    fn new() -> Self {
+        Self {
+            fences: [[[false; 2]; 8]; 8],
+            player1: Position::new(0, 4),
+            player2: Position::new(8, 4),
+            player1fences: 10,
+            player2fences: 10,
+            playerturn: PlayerTurn::Player1,
+        }
+    }
+}
+
+impl fmt::Display for QuoridorState {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        writeln!(f, "TODO");
+        todo!();
+    }
+}
+
+impl State for QuoridorState {
+    type Action = QuoridorMove;
+
+    fn make_move(&mut self, action: Self::Action) {
+        todo!();
+    }
+
+    fn is_valid_move(&self, action: Self::Action) -> bool {
+        match action {
+            QuoridorMove::MovePawn { direction } => {
+                todo!();
+            }
+            QuoridorMove::PlaceFence {
+                position,
+                orientation,
+            } => {
+                todo!();
+            }
+        }
+    }
+
+    fn valid_moves(&self) -> Vec<Self::Action> {
+        let pawn_moves = [
+            QuoridorMove::MovePawn { direction: Direction::Up },
+            QuoridorMove::MovePawn { direction: Direction::Down },
+            QuoridorMove::MovePawn { direction: Direction::Left },
+            QuoridorMove::MovePawn { direction: Direction::Right },
+        ].into_iter();
+
+        let fence_moves = (0..8).flat_map(|row| {
+            (0..8).flat_map(move |col| {
+                [ FenceOrientation::Horizontal, FenceOrientation::Vertical, ]
+                    .into_iter()
+                    .map(move |orientation| {
+                        QuoridorMove::PlaceFence {
+                            position: Position::new(row, col),
+                            orientation,
+                        }
+                    })
+            })
+        });
+
+        pawn_moves.chain(fence_moves)
+            .filter(|&action| self.is_valid_move(action))
+            .collect()
+    }
+}
+
+pub struct Quoridor {
+    pub state: QuoridorState,
+    pub players: [Box<dyn Player<Quoridor>>; 2],
+}
+
+impl Quoridor {
+    pub fn new(players: [Box<dyn Player<Mancala>>; 2]) -> Self {
+        Self {
+            // 14 slots, 4 stones per pit
+            state: QuoridorState::new(),
+            players,
+        }
+    }
+}
+
+impl Game for Quoridor {
+    type State = QuoridorState;
+
+    fn run(&mut self, mut on_move: impl FnMut(&Self::State)) -> () {
+        loop {
+            println!("{}", self.state);
+            let player = &self.players[self.state.playerturn as usize];
+            let Some(action) = player.choose_move(&self.state) else {
+                break;
+            };
+            self.state.make_move(action);
+            on_move(&self.state);
+        }
+    }
+}
