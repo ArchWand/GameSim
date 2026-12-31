@@ -1,3 +1,5 @@
+use PlayerTurn::*;
+
 pub trait Game: Sized {
     type State: State;
 
@@ -20,5 +22,14 @@ pub trait State: Clone {
 pub enum PlayerTurn {
     Player1,
     Player2
+}
+
+impl PlayerTurn {
+    pub fn next_player(&self) -> Self {
+        match self {
+            Player1 => Player2,
+            Player2 => Player1,
+        }
+    }
 }
 

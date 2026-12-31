@@ -42,14 +42,19 @@ pub enum Direction {
 }
 
 impl Direction {
-    const DIRS: [Direction; 4] = [Self::Up, Self::Down, Self::Left, Self::Right];
-
     const fn delta(self) -> (isize, isize) {
         match self {
             Self::Up => (-1, 0),
             Self::Down => (1, 0),
             Self::Left => (0, -1),
             Self::Right => (0, 1),
+        }
+    }
+
+    const fn to_orientation(&self) -> Orientation {
+        match self {
+            Direction::Up   | Direction::Down  => Vertical,
+            Direction::Left | Direction::Right => Horizontal,
         }
     }
 }
@@ -83,12 +88,12 @@ impl Position {
         Self { row, col }
     }
 
-    /// Adjacent position, or None if out of bounds
-    fn step(&self, dir: Direction, rows: usize, cols: usize) -> Option<Position> {
+    /// Adjacent position, or None if out of bounds (9x9)
+    fn step(&self, dir: Direction) -> Option<Position> {
         let (dr, dc) = dir.delta();
         let new_row = self.row.checked_add_signed(dr)?;
         let new_col = self.col.checked_add_signed(dc)?;
-        (new_row < rows && new_col < cols).then_some(Position::new(new_row, new_col))
+        (new_row < 9 && new_col < 9).then_some(Position::new(new_row, new_col))
     }
 }
 
@@ -129,6 +134,14 @@ impl QuoridorState {
 
     pub const fn arr_index(row: usize, col: usize, orientation: Orientation) -> usize {
         2 * (row * Self::FENCE_ARR_WIDTH + col) + orientation as usize
+    }
+
+    fn set_to_arr(pos: Position, orientation: Orientation) -> (Position, Position) {
+        let Position { row, col } = pos;
+        match orientation {
+            Horizontal => (Position::new(row+1, col), Position::new(row+1, col+1)),
+            Vertical => (Position::new(row, col+1), Position::new(row+1, col+1)),
+        }
     }
 
     fn is_fenced(&self, pos: Position, dir: Direction) -> bool {
@@ -200,15 +213,26 @@ impl State for QuoridorState {
             return;
         }
 
-        // Matching moving the pawn
-            // Move the pawn
-            // If standing on another pawn
-                // If possible, jump over
-                // Else, find jump_orientation and potential spots.
-                    // Potential spots must not be fenced and not have a pawn on it.
-                    // If 1 spot, go so
-                    // Else, save jump_orientation and end the move
-        // Otherwise place a fence
+        match action {
+            QuoridorMove::MovePawn { direction } => {
+                // Move the pawn
+                // If standing on another pawn
+                    // If possible, jump over
+                    // Else, find jump_orientation and potential spots.
+                        // Potential spots must not be fenced and not have a pawn on it.
+                        // If 1 spot, go so
+                        // Else, save jump_orientation and end the move
+            }
+            QuoridorMove::PlaceFence { position: pos, orientation } => {
+                let Position { row: r, col: c } = pos;
+                // Update center
+                self.fence_set.insert(Self::set_index(r, c));
+
+                let (first, second) = Self::set_to_arr(pos, orientation);
+                self.fence_arr.insert(Self::arr_index(first.row, first.col, orientation));
+                self.fence_arr.insert(Self::arr_index(second.row, second.col, orientation));
+            }
+        }
     }
 
     fn get_player_turn(&self) -> PlayerTurn {
@@ -217,42 +241,65 @@ impl State for QuoridorState {
 
     fn is_valid_move(&self, action: Self::Action) -> bool {
         match action {
-            QuoridorMove::MovePawn { direction } => {
+            QuoridorMove::MovePawn { direction: dir } => {
+                // Jumped last turn; finish jumping
                 if let Some(jump) = self.jump_orientation {
-                    return match direction {
-                        Direction::Up | Direction::Down => jump == Vertical,
-                        Direction::Left | Direction::Right => jump == Horizontal,
-                    }
+                    return jump == dir.to_orientation();
                 }
-                if self.is_fenced(self.players[self.playerturn as usize], direction) {
+
+                let my_pos = self.players[self.playerturn as usize];
+                let Some(next_pos) = my_pos.step(dir) else {
+                    // Out of bounds
+                    return false;
+                };
+                let your_pos = self.players[self.playerturn.next_player() as usize];
+
+                if self.is_fenced(my_pos, dir) {
                     false
-                } else if todo!("stepping would land you on the other pawn") { // Jump over
-                    if todo!("is_fenced") {
-                        if todo!("not fenced on at least one side to either side of the other pawn")
-                            && todo!("not occupied by a pawn on that same side") {
-                                true
-                            } else {
-                                false
-                        }
-                    } else if todo!("will not land on another pawn") {
-                        true
+                } else if next_pos == // Jump over if lands on other player
+                        your_pos {
+                    if self.is_fenced(next_pos, dir) { // Jump around fence
+                        // Check if there is room to jump around
+                        // Get the 2 spots around (i.e. left/right or up/down), WLOG l/r
+                        let (l_dir, r_dir) = match dir.to_orientation() {
+                            Horizontal => (Direction::Left, Direction::Right),
+                            Vertical => (Direction::Up, Direction::Down),
+                        };
+
+                        let l_fenced = self.is_fenced(next_pos, l_dir);
+                        let r_fenced = self.is_fenced(next_pos, r_dir);
+
+                        let (l_pos, r_pos) = match dir.to_orientation() {
+                            Horizontal => (next_pos.step(l_dir), next_pos.step(r_dir)),
+                            Vertical => (next_pos.step(l_dir), next_pos.step(r_dir)),
+                        };
+
+                        let l_free = l_pos.is_some_and(|p| !self.players.contains(&p));
+                        let r_free = r_pos.is_some_and(|p| !self.players.contains(&p));
+
+                        (!l_fenced && l_free) || (!r_fenced && r_free)
                     } else {
-                        true
+                        // // Check if landed on another player
+                        // next_pos.step(dir).is_some_and(|end_pos| !self.players.contains(&end_pos))
+
+                        // With 2 players, the contains check always returns true
+                        next_pos.step(dir).is_some()
                     }
                 } else { // Open space
                     true
                 }
             }
-            QuoridorMove::PlaceFence {
-                position: pos,
-                orientation: o,
-            } => {
+            QuoridorMove::PlaceFence { position: pos, orientation: o } => {
+                let (first, second) = Self::set_to_arr(pos, o);
+                let colliding = self.fence_set.contains(Self::set_index(first.row, first.col))
+                    || self.fence_set.contains(Self::set_index(second.row, second.col));
+
                 !self.is_jump()
                     && self.player_fences[self.playerturn as usize] > 0
                     && self.fence_arr.contains(Self::arr_index(pos.row, pos.col, Horizontal))
                     && self.fence_arr.contains(Self::arr_index(pos.row, pos.col, Vertical))
-                    && todo!("fence is not within 2 with a fence of the same orientation {o:?}")
-                    && todo!("there still exists a path for all players to the end once the fence is placed")
+                    && !colliding
+                    && true // todo!("there still exists a path for all players to the end once the fence is placed")
                         // Is there a better way than running A* on all squares?
             }
         }
