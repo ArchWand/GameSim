@@ -317,13 +317,12 @@ impl State for QuoridorState {
             }
             QuoridorMove::PlaceFence { position: pos, orientation: o } => {
                 let (first, second) = Self::set_to_arr(pos, o);
-                let colliding = self.fence_set.contains(Self::set_index(first.row, first.col))
-                    || self.fence_set.contains(Self::set_index(second.row, second.col));
+                let colliding = self.fence_arr.contains(Self::arr_index(first.row, first.col, o))
+                    || self.fence_arr.contains(Self::arr_index(second.row, second.col, o));
 
                 !self.is_jump()
                     && self.player_fences[self.playerturn as usize] > 0
-                    && self.fence_arr.contains(Self::arr_index(pos.row, pos.col, Horizontal))
-                    && self.fence_arr.contains(Self::arr_index(pos.row, pos.col, Vertical))
+                    && self.fence_set.contains(Self::set_index(pos.row, pos.col))
                     && !colliding
                     && true // todo!("there still exists a path for all players to the end once the fence is placed")
                         // Is there a better way than running A* on all squares?

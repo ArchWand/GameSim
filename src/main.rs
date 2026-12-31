@@ -7,40 +7,35 @@ mod util;
 mod tests;
 
 use types::game::Game;
-use mancala::game::Mancala;
-use mancala::player::*;
-use mancala::ui::App;
-use util::minimax::{StoreDiffAndWin};
-
-use quoridor::game::QuoridorState;
+use quoridor::game::Quoridor;
+use quoridor::player::*;
 
 fn main() {
-    println!("{}", QuoridorState::new());
-
     // Force the UI to render
-    const SHOW_UI: bool = true;
+    const SHOW_UI: bool = false;
 
-    let mut mancala: Mancala = Mancala::new([
-        // Box::new(HumanPlayer::new(0, "Player 1")),
-        // Box::new(HumanPlayer::new(1, "Player 2")),
-        Box::new(UiPlayer::new()),
+    let mut quoridor: Quoridor = Quoridor::new([
+        Box::new(HumanPlayer::new(0, "Player 1".to_string())),
+        Box::new(HumanPlayer::new(1, "Player 2".to_string())),
+        // Box::new(UiPlayer::new()),
         // Box::new(RandomPlayer),
         // Box::new(MinimaxPlayer::<SumSideAndStore>::new()),
-        Box::new(MinimaxPlayer::<StoreDiffAndWin>::new()),
+        // Box::new(MinimaxPlayer::<StoreDiffAndWin>::new()),
     ]);
 
-    let inputs = [mancala.players[0].ui_sender(), mancala.players[1].ui_sender()];
+    let inputs = [quoridor.players[0].ui_sender(), quoridor.players[1].ui_sender()];
 
     // Terminal only
     if inputs.iter().all(Option::is_none) && !SHOW_UI {
-        mancala.run(|_| {});
+        println!("here0");
+        quoridor.run(|_| {});
     } else {
-        eframe::run_native(
-            "Mancala",
-            eframe::NativeOptions::default(),
-            Box::new(move |cc| Ok(Box::new(App::new(mancala, inputs, cc.egui_ctx.clone())))),
-        ).unwrap_or_else(|_| {
-            println!("There was a rendering Error")
-        });
+        // eframe::run_native(
+        //     "Mancala",
+        //     eframe::NativeOptions::default(),
+        //     Box::new(move |cc| Ok(Box::new(App::new(quoridor, inputs, cc.egui_ctx.clone())))),
+        // ).unwrap_or_else(|_| {
+        //     println!("There was a rendering Error")
+        // });
     }
 }

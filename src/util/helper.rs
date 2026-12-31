@@ -1,4 +1,5 @@
 use std::io;
+use std::io::Write;
 
 pub fn read_value<T>(
     prompt: &str,
@@ -9,7 +10,8 @@ pub fn read_value<T>(
 
     loop {
         input.clear();
-        println!("{prompt}");
+        print!("{prompt}");
+        io::stdout().flush().unwrap();
 
         match io::stdin().read_line(&mut input) {
             Ok(0) | Err(_) => return None,
