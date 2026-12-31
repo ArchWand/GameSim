@@ -65,6 +65,22 @@ pub enum Orientation {
     Vertical,
 }
 
+impl Orientation {
+    const fn to_dirs(&self) -> (Direction, Direction) {
+        match self {
+            Horizontal => (Direction::Left, Direction::Right),
+            Vertical => (Direction::Up, Direction::Down),
+        }
+    }
+
+    const fn rotate(&self) -> Self {
+        match self {
+            Horizontal  => Vertical,
+            Vertical => Horizontal,
+        }
+    }
+}
+
 impl TryFrom<usize> for Orientation {
     type Error = ();
     
@@ -144,6 +160,10 @@ impl QuoridorState {
         }
     }
 
+    pub fn is_jump(&self) -> bool {
+        self.jump_orientation.is_some()
+    }
+
     fn is_fenced(&self, pos: Position, dir: Direction) -> bool {
         let Position { row, col } = pos;
 
@@ -157,8 +177,10 @@ impl QuoridorState {
         self.fence_arr.contains(Self::arr_index(r, c, orientation))
     }
 
-    pub fn is_jump(&self) -> bool {
-        self.jump_orientation.is_some()
+    fn can_land(&self, pos: Position, dir: Direction) -> bool {
+        let fenced = self.is_fenced(pos, dir);
+        let free = pos.step(dir).is_some_and(|p| !self.players.contains(&p));
+        !fenced && free
     }
 }
 
@@ -214,14 +236,36 @@ impl State for QuoridorState {
         }
 
         match action {
-            QuoridorMove::MovePawn { direction } => {
-                // Move the pawn
-                // If standing on another pawn
-                    // If possible, jump over
-                    // Else, find jump_orientation and potential spots.
-                        // Potential spots must not be fenced and not have a pawn on it.
-                        // If 1 spot, go so
-                        // Else, save jump_orientation and end the move
+            QuoridorMove::MovePawn { direction: dir } => {
+                let me = self.playerturn as usize;
+                let mut pos = self.players[me].step(dir).expect("validated move was out of bounds");
+                if self.is_jump() {
+                    self.jump_orientation = None; // Did the jump!
+                }
+
+                if self.players[me] == self.players[self.playerturn.next_player() as usize] {
+                    if !self.is_fenced(pos, dir) { // Jump over pawn
+                        pos = pos.step(dir).expect("validated move was out of bounds");
+                    } else { // Jump around fence
+                        let jump_orientation = dir.to_orientation();
+                        let (dir1, dir2) = jump_orientation.rotate().to_dirs();
+                        let is_free1 = self.can_land(pos, dir1);
+                        let is_free2 = self.can_land(pos, dir2);
+
+                        if is_free1 && is_free2 {
+                            // Need player decision
+                            self.jump_orientation = Some(jump_orientation);
+                        } else if is_free1 && !is_free2 {
+                            pos = pos.step(dir1).expect("validated move was out of bounds");
+                        } else if !is_free1 && is_free2 {
+                            pos = pos.step(dir2).expect("validated move was out of bounds");
+                        } else {
+                            panic!("validated move has no valid landing");
+                        }
+                    }
+                }
+
+                self.players[me] = pos;
             }
             QuoridorMove::PlaceFence { position: pos, orientation } => {
                 let Position { row: r, col: c } = pos;
@@ -252,32 +296,14 @@ impl State for QuoridorState {
                     // Out of bounds
                     return false;
                 };
-                let your_pos = self.players[self.playerturn.next_player() as usize];
+                let you = self.playerturn.next_player() as usize;
 
                 if self.is_fenced(my_pos, dir) {
                     false
-                } else if next_pos == // Jump over if lands on other player
-                        your_pos {
+                } else if next_pos == self.players[you] { // Jump over other pawn
                     if self.is_fenced(next_pos, dir) { // Jump around fence
-                        // Check if there is room to jump around
-                        // Get the 2 spots around (i.e. left/right or up/down), WLOG l/r
-                        let (l_dir, r_dir) = match dir.to_orientation() {
-                            Horizontal => (Direction::Left, Direction::Right),
-                            Vertical => (Direction::Up, Direction::Down),
-                        };
-
-                        let l_fenced = self.is_fenced(next_pos, l_dir);
-                        let r_fenced = self.is_fenced(next_pos, r_dir);
-
-                        let (l_pos, r_pos) = match dir.to_orientation() {
-                            Horizontal => (next_pos.step(l_dir), next_pos.step(r_dir)),
-                            Vertical => (next_pos.step(l_dir), next_pos.step(r_dir)),
-                        };
-
-                        let l_free = l_pos.is_some_and(|p| !self.players.contains(&p));
-                        let r_free = r_pos.is_some_and(|p| !self.players.contains(&p));
-
-                        (!l_fenced && l_free) || (!r_fenced && r_free)
+                        let (dir1, dir2) = dir.to_orientation().rotate().to_dirs();
+                        self.can_land(next_pos, dir1) || self.can_land(next_pos, dir2)
                     } else {
                         // // Check if landed on another player
                         // next_pos.step(dir).is_some_and(|end_pos| !self.players.contains(&end_pos))
