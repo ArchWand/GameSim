@@ -12,7 +12,11 @@ use mancala::player::*;
 use mancala::ui::App;
 use util::minimax::{StoreDiffAndWin};
 
+use quoridor::game::QuoridorState;
+
 fn main() {
+    println!("{}", QuoridorState::new());
+
     // Force the UI to render
     const SHOW_UI: bool = true;
 

@@ -3,6 +3,7 @@ use std::writeln;
 
 use crate::types::game::{Game, State, PlayerTurn};
 use crate::types::player::Player;
+use crate::util::bitset::BitSet;
 use Orientation::*;
 
 #[derive(Clone, Copy)]
@@ -99,7 +100,8 @@ impl fmt::Display for Position {
 
 #[derive(Clone, Copy)]
 pub struct QuoridorState {
-    pub fences: [[[bool; 2]; 8]; 8],
+    pub fence_arr: BitSet<4>, // 1-wide fence tiles
+    pub fence_set: BitSet<1>, // fence centers
     pub players: [Position; 2],
     pub player_fences: [u8; 2],
     pub playerturn: PlayerTurn,
@@ -107,9 +109,13 @@ pub struct QuoridorState {
 }
 
 impl QuoridorState {
-    fn new() -> Self {
+    const FENCE_ARR_WIDTH: usize = 10;
+    const FENCE_SET_WIDTH: usize = 8;
+
+    pub fn new() -> Self {
         Self {
-            fences: [[[false; 2]; 8]; 8],
+            fence_arr: BitSet::<4>::new(), // ceil(10 * 10 * 2) = 256
+            fence_set: BitSet::<1>::new(), // 8 * 8 = 64
             players: [Position::new(0, 4), Position::new(8, 4)],
             player_fences: [10; 2],
             playerturn: PlayerTurn::Player1,
@@ -117,20 +123,25 @@ impl QuoridorState {
         }
     }
 
+    pub const fn set_index(row: usize, col: usize) -> usize {
+        row * Self::FENCE_SET_WIDTH + col
+    }
+
+    pub const fn arr_index(row: usize, col: usize, orientation: Orientation) -> usize {
+        2 * (row * Self::FENCE_ARR_WIDTH + col) + orientation as usize
+    }
+
     fn is_fenced(&self, pos: Position, dir: Direction) -> bool {
         let Position { row, col } = pos;
-        let up = row.wrapping_sub(1);
-        let left = col.wrapping_sub(1);
 
-        let (first, second, orientation) = match dir {
-            Direction::Up    => ((up,  left), (up,  col),  Horizontal),
-            Direction::Down  => ((row, left), (row, col),  Horizontal),
-            Direction::Left  => ((up,  left), (row, left), Vertical),
-            Direction::Right => ((up,  col),  (row, col),  Vertical),
+        let (r, c, orientation) = match dir {
+            Direction::Up    => (row,   col, Horizontal),
+            Direction::Down  => (row+1, col, Horizontal),
+            Direction::Left  => (row,   col, Vertical),
+            Direction::Right => (row, col+1, Vertical),
         };
 
-        [first, second].into_iter()
-            .any(|(r, c)| r < 8 && c < 8 && self.fences[r][c][orientation as usize])
+        self.fence_arr.contains(Self::arr_index(r, c, orientation))
     }
 
     pub fn is_jump(&self) -> bool {
@@ -152,30 +163,23 @@ impl fmt::Display for QuoridorState {
                 };
                 write!(f, "{cell}")?;
 
-                if col == 8 { break; } // Fencepost paradox
-                let fenced = (self.fences[row][col][Vertical as usize]) ||
-                    (row > 0 && self.fences[row - 1][col][Vertical as usize]);
+                if col == 8 { break; } // Fencepost problem
+                let fenced = self.fence_arr.contains(Self::arr_index(row, col, Vertical));
                 f.write_str(if fenced { " | " } else { "   " })?;
             }
             writeln!(f, " ")?;
 
+            if row == 8 { break; } // Fencepost problem
+            write!(f, "{row} ")?;
+            for col in 0..9 {
+                let has_fence = self.fence_arr.contains(Self::arr_index(row + 1, col, Horizontal));
+                f.write_str(if has_fence { "---" } else { "   " })?;
 
-            if row == 8 { break; } // Fencepost paradox
-            let mut line = [' '; 36];
-            line[0] = char::from(b'0' + row as u8);
-
-            for col in 0..8 {
-                let mid = 4 * (col + 1);
-                if self.fences[row][col][Horizontal as usize] {
-                    line[mid - 3..=mid + 3].fill('-');
-                }
-                if self.fences[row][col][Vertical as usize] {
-                    line[mid] = '|';
-                }
+                if col == 8 { break; } // Fencepost problem
+                let has_center = self.fence_set.contains(Self::set_index(row, col));
+                f.write_str(if has_center { "+" } else { " " })?;
             }
-
-            let line: String = line.iter().collect();
-            writeln!(f, "{row}{line}");
+            writeln!(f)?;
         }
 
         writeln!(f, "Turn: {:?}", self.playerturn)?;
@@ -245,8 +249,8 @@ impl State for QuoridorState {
             } => {
                 !self.is_jump()
                     && self.player_fences[self.playerturn as usize] > 0
-                    && !self.fences[pos.row][pos.col][Horizontal as usize]
-                    && !self.fences[pos.row][pos.col][Vertical as usize]
+                    && self.fence_arr.contains(Self::arr_index(pos.row, pos.col, Horizontal))
+                    && self.fence_arr.contains(Self::arr_index(pos.row, pos.col, Vertical))
                     && todo!("fence is not within 2 with a fence of the same orientation {o:?}")
                     && todo!("there still exists a path for all players to the end once the fence is placed")
                         // Is there a better way than running A* on all squares?
